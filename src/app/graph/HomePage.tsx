@@ -12,12 +12,13 @@ const HomePage: React.FC = () => {
             <NavigationBar />
             <div className='flex flex-col items-center gap-8 sm:items-start'>
                 <div className='flex items-center gap-4'>
-                    <h6 className='text-2xl font-bold text-center sm:text-3xl sm:text-left'>
-                        Mémoire Paradis Fiscaux - Comparaison des entreprises
+                    <h6 className='text-center text-2xl font-bold sm:text-left sm:text-3xl'>
+                        Mémoire Paradis Fiscaux - Comparaison des entreprises impactées par les Panama papers de Avril
+                        2015 à Avril 2016
                     </h6>
                 </div>
             </div>
-            <div className='flex-1 w-full'>
+            <div className='w-full flex-1'>
                 <SocietesPage />
             </div>
         </main>
