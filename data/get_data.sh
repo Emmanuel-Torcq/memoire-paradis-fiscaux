@@ -1,0 +1,16 @@
+curl 'https://query1.finance.yahoo.com/v8/finance/chart/BNP.PA?events=capitalGain%7Cdiv%7Csplit&formatted=true&includeAdjustedClose=true&interval=1d&period1=1428019200&period2=1459728000&symbol=BNP.PA&userYfid=true&lang=en-US&region=US' \
+  -H 'accept: */*' \
+  -H 'accept-language: en-US,en;q=0.9,fr;q=0.8,fr-FR;q=0.7' \
+  -H 'cache-control: no-cache' \
+  -b 'dflow=660; PH=l=fr-FR; F=d=r5X2nHc9vNscePCnminyeINOv158VUo1cA--; Y=v=1&n=0u0p7v5p8n2nn&l=243ss/o&p=m29vvfr00000000&r=1g&intl=fr; GUC=AQAACAFoVChof0IeiwSy&s=AQAAAEHYp_nN&g=aFLgaA; ucs=tr=1751994814000; OTH=v=2&s=0&d=eyJraWQiOiIwIiwiYWxnIjoiUlMyNTYifQ.eyJjdSI6eyJndWlkIjoiTFdBQllKSUE0NU5UWTZFSFRMSDVJRUFNNFkiLCJwZXJzaXN0ZW50Ijp0cnVlLCJzaWQiOiJuYVBIVGdiWngyZDgifX0.fs7KHilW8v90OZJIunJ1ksVmFXRu_8lVxnbr9QTkgfsZWowDMNOTZ1zJMYFuCUoU9YcWjIAs0dAjgO6WcKT1K2R8rb9R2r1U9vSJyA33tPSLtSKUcvLm9R2WnCRj5JXxF03R7ipvSkykiXF9fPSP9ZZx0j9krixnwGpuGHQ_NEo; T=af=JnRzPTE3NTE5MDg0MTQmcHM9ZUkzUzlROUJPbGRSdzZlNGcxNjU3Zy0t&d=bnMBeWFob28BZwFMV0FCWUpJQTQ1TlRZNkVIVExINUlFQU00WQFhYwFBSGdxUHB1UwFhbAFjZWQyMgFzYwFkZXNrdG9wX3dlYgFmcwFpazFVNkp4bl85TXYBenoBLkFBYm9CQTdFAWEBUUFFAWxhdAFIQ3dKb0IBbnUBMA--&kt=EAAZfzi6TwIuO7cJggV0ZZ5OQ--~I&ku=FAAokGdgnZRJJnO8o4__SVQx8chrMq0GC09HFOayj6Z0joqFAHqynzJtHBkmAAc4DY2PEeEJLedkLnp.chI4vqhFlOuqHnDi47m5pDURBJXSjqTYGxy9mOb2vcg4jWN0QmveM7MO3Bp8qKXsISSvtuDy0ZRzSdcUa3abjA2vbwAY0c-~E; OTHD=g=484A811FA0DB88552DB01ED57402BF06D6CF13D0A523982DB4D1DFA10086C7EF&s=6C71FE620F8C285347B893C4302FA7574EC7867F7A4BA3899FEFC2A616312F00&b=bid-20v8bqtjnl8tj&j=fr&bd=94cd2ab3f18e692cbb1311368d92c8df&gk=x1a9z-qJCjBBcc&sk=x1a9z-qJCjBBcc&bk=x1a9z-qJCjBBcc&iv=6A910CE23BD9A762CEC3693DE32CEFA2&v=1&u=0; EuConsent=CQQ_SoAQQ_SoAAOACKFRBpFgAAAAAAAAACiQAAAAAAAA; PRF=ft%3DthemeSwitchEducation%26t%3DBNP.PA%26dock-collapsed%3Dtrue; A1=d=AQABBLOjemcCELBASMkdXoc-TmzEmdcLfSAFEgAACAEoVGh_aOWoJm0ABiEAAAcIs6N6Z9cLfSAID5ALc2rD8lBBlpEF-CP6NwkBBwoBKw&S=AQAAAoUTRrmZuCSVbPC3ZrzlHDA; A3=d=AQABBLOjemcCELBASMkdXoc-TmzEmdcLfSAFEgAACAEoVGh_aOWoJm0ABiEAAAcIs6N6Z9cLfSAID5ALc2rD8lBBlpEF-CP6NwkBBwoBKw&S=AQAAAoUTRrmZuCSVbPC3ZrzlHDA; A1S=d=AQABBLOjemcCELBASMkdXoc-TmzEmdcLfSAFEgAACAEoVGh_aOWoJm0ABiEAAAcIs6N6Z9cLfSAID5ALc2rD8lBBlpEF-CP6NwkBBwoBKw&S=AQAAAoUTRrmZuCSVbPC3ZrzlHDA' \
+  -H 'origin: https://finance.yahoo.com' \
+  -H 'pragma: no-cache' \
+  -H 'priority: u=1, i' \
+  -H 'referer: https://finance.yahoo.com/quote/BNP.PA/history/?period1=1428019200&period2=1459728000' \
+  -H 'sec-ch-ua: "Google Chrome";v="137", "Chromium";v="137", "Not/A)Brand";v="24"' \
+  -H 'sec-ch-ua-mobile: ?0' \
+  -H 'sec-ch-ua-platform: "Linux"' \
+  -H 'sec-fetch-dest: empty' \
+  -H 'sec-fetch-mode: cors' \
+  -H 'sec-fetch-site: same-site' \
+  -H 'user-agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36'

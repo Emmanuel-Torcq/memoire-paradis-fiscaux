@@ -1,0 +1,48 @@
+{
+    "name": "nextjs-15-starter-tailwind",
+    "version": "1.0.0",
+    "private": false,
+    "website": "https://nextjs-15-starter-tailwind-core.vercel.app/",
+    "license": "MIT",
+    "scripts": {
+        "dev": "next dev --turbopack",
+        "build": "next build",
+        "start": "next start",
+        "lint": "next lint",
+        "lint:fix": "eslint --fix \"src/**/*.{js,jsx,ts,tsx}\"",
+        "format": "prettier --write \"src/**/*.{js,jsx,ts,tsx}\""
+    },
+    "dependencies": {
+        "next": "^15.3.4",
+        "next-themes": "^0.4.6",
+        "react": "^19.1.0",
+        "react-dom": "^19.1.0"
+    },
+    "devDependencies": {
+        "@eslint/js": "^9.29.0",
+        "@next/bundle-analyzer": "^15.3.4",
+        "@next/eslint-plugin-next": "^15.3.4",
+        "@tailwindcss/postcss": "^4.1.10",
+        "@trivago/prettier-plugin-sort-imports": "^5.2.2",
+        "@types/node": "^24.0.3",
+        "@types/react": "19.1.8",
+        "@types/react-dom": "19.1.6",
+        "eslint": "^9.29.0",
+        "eslint-config-next": "15.3.4",
+        "eslint-config-prettier": "^10.1.5",
+        "eslint-plugin-import": "^2.32.0",
+        "eslint-plugin-promise": "^7.2.1",
+        "eslint-plugin-react": "^7.37.5",
+        "eslint-plugin-tailwindcss": "^3.18.0",
+        "globals": "^16.2.0",
+        "postcss": "^8.5.6",
+        "prettier": "^3.5.3",
+        "prettier-plugin-tailwindcss": "^0.6.13",
+        "tailwindcss": "^4.1.10",
+        "typescript": "^5.8.3",
+        "typescript-eslint": "^8.34.1",
+        "echarts": "^5.6.0",
+        "echarts-for-react": "^3.0.2"
+    },
+    "packageManager": "pnpm@10.12.3+sha512.467df2c586056165580ad6dfb54ceaad94c5a30f80893ebdec5a44c5aa73c205ae4a5bb9d5ed6bb84ea7c249ece786642bbb49d06a307df218d03da41c317417"
+}
