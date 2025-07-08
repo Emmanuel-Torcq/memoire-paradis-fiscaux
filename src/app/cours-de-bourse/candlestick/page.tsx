@@ -56,7 +56,11 @@ export default function StockSelectorDemo() {
 
     return (
         <div className='container mx-auto px-4 py-8'>
-            <h1 className='mb-8 text-center text-3xl font-bold'>Cours de Bourse - Sélecteur d'Actions</h1>
+            <h1 className='mb-8 text-center text-3xl font-bold'>
+                {selectedSymbol === '^FCHI'
+                    ? '📈 Indice CAC 40 - Analyse Avancée'
+                    : "💰 Cours de Bourse - Sélecteur d'Actions"}
+            </h1>
 
             {loading ? (
                 <div className='flex min-h-[200px] items-center justify-center'>
@@ -67,7 +71,7 @@ export default function StockSelectorDemo() {
                     <div className='mb-6 grid grid-cols-1 gap-6 md:grid-cols-2'>
                         <div>
                             <label htmlFor='symbol-select' className='mb-2 block text-sm font-medium text-gray-700'>
-                                Choisir une action :
+                                {selectedSymbol === '^FCHI' ? 'Indice ou action :' : 'Choisir une action :'}
                             </label>
                             <select
                                 id='symbol-select'
@@ -76,6 +80,7 @@ export default function StockSelectorDemo() {
                                 className='block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none sm:text-sm'>
                                 {symbols.map((societe) => (
                                     <option key={societe.symbole} value={societe.symbole}>
+                                        {societe.symbole === '^FCHI' ? '📈 ' : '💰 '}
                                         {societe.nom} ({societe.symbole})
                                     </option>
                                 ))}

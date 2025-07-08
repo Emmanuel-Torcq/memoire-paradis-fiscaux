@@ -16,6 +16,7 @@ interface YahooFinanceData {
         shortName?: string;
         currency: string;
         symbol: string;
+        instrumentType?: string;
     };
     timestamp: number[];
     indicators: {
@@ -94,6 +95,9 @@ const CoursDeBoursePage = () => {
                 const resultData = json.chart.result[0];
                 setData(resultData);
 
+                // Détecter si c'est l'indice CAC 40
+                const isCAC40Index = symbol === '^FCHI' || resultData.meta.instrumentType === 'INDEX';
+
                 // Calculer les statistiques avec les bonnes dates
                 if (resultData.timestamp && resultData.indicators.quote[0]) {
                     const timestamps = resultData.timestamp;
@@ -127,7 +131,7 @@ const CoursDeBoursePage = () => {
                         firstDate: new Date(timestamps[firstOpenIndex] * 1000).toLocaleDateString('fr-FR'),
                         lastDate: new Date(timestamps[lastCloseIndex] * 1000).toLocaleDateString('fr-FR'),
                         companyName: resultData.meta.longName || resultData.meta.shortName || symbol,
-                        currency: resultData.meta.currency || 'EUR'
+                        currency: isCAC40Index ? 'points' : resultData.meta.currency || 'EUR'
                     });
                 }
             } catch (error) {
@@ -148,6 +152,10 @@ const CoursDeBoursePage = () => {
 
         const timestamps = data.timestamp;
         const quotes = data.indicators.quote[0];
+
+        // Détecter si c'est l'indice CAC 40
+        const isCAC40Index = symbol === '^FCHI' || data.meta.instrumentType === 'INDEX';
+        const currency = isCAC40Index ? 'points' : data.meta.currency || 'EUR';
 
         // Préparer les données avec les timestamps exacts et filtrer les valeurs nulles
         const validData = timestamps
@@ -173,23 +181,41 @@ const CoursDeBoursePage = () => {
 
         const option = {
             title: {
-                text: `Évolution du cours: ${data.meta.longName || data.meta.shortName || symbol}`,
-                left: 'center'
+                text: isCAC40Index
+                    ? `📈 ${data.meta.longName || data.meta.shortName || symbol} (Indice Boursier)`
+                    : `💰 Évolution du cours: ${data.meta.longName || data.meta.shortName || symbol}`,
+                left: 'center',
+                textStyle: {
+                    color: isCAC40Index ? '#dc2626' : '#1f2937'
+                },
+                subtext: isCAC40Index
+                    ? "Évolution de l'indice de référence français"
+                    : `Évolution du cours en ${currency}`,
+                subtextStyle: {
+                    fontSize: 12,
+                    color: '#666666'
+                }
             },
             tooltip: {
                 trigger: 'axis',
                 formatter: function (params: any) {
                     const date = params[0].axisValue;
-                    const currency = data.meta.currency || 'EUR';
                     let content = `<strong>${date}</strong><br/>`;
                     params.forEach((param: any) => {
-                        content += `${param.seriesName}: <strong>${param.value.toFixed(2)} ${currency}</strong><br/>`;
+                        const label = isCAC40Index ? "Valeur de l'indice" : param.seriesName;
+                        const unit = isCAC40Index ? 'points' : currency;
+                        content += `${label}: <strong>${param.value.toFixed(2)} ${unit}</strong><br/>`;
                     });
+                    if (isCAC40Index) {
+                        content += '📊 Indice de référence des 40 plus grandes capitalisations françaises';
+                    }
                     return content;
                 }
             },
             legend: {
-                data: ["Cours d'ouverture", 'Cours de clôture'],
+                data: isCAC40Index
+                    ? ["Valeur d'ouverture (indice)", 'Valeur de clôture (indice)']
+                    : ["Cours d'ouverture", 'Cours de clôture'],
                 top: 30
             },
             grid: {
@@ -211,28 +237,42 @@ const CoursDeBoursePage = () => {
             },
             yAxis: {
                 type: 'value',
+                name: isCAC40Index ? "Valeur de l'indice (points)" : `Prix (${currency})`,
+                nameTextStyle: {
+                    color: isCAC40Index ? '#dc2626' : '#1f2937',
+                    fontWeight: 'bold'
+                },
                 axisLabel: {
-                    formatter: `{value} ${data.meta.currency || 'EUR'}`
+                    formatter: function (value: number) {
+                        if (isCAC40Index) {
+                            return value.toFixed(0) + ' pts';
+                        } else {
+                            return `${value.toFixed(2)} ${currency}`;
+                        }
+                    }
                 }
             },
             series: [
                 {
-                    name: "Cours d'ouverture",
+                    name: isCAC40Index ? "Valeur d'ouverture (indice)" : "Cours d'ouverture",
                     type: 'line',
                     data: openData,
                     smooth: true,
                     lineStyle: {
-                        color: '#1f77b4'
+                        color: isCAC40Index ? '#dc2626' : '#1f77b4',
+                        width: isCAC40Index ? 3 : 2
                     },
-                    symbol: 'none'
+                    symbol: isCAC40Index ? 'diamond' : 'none',
+                    symbolSize: isCAC40Index ? 4 : 2
                 },
                 {
-                    name: 'Cours de clôture',
+                    name: isCAC40Index ? 'Valeur de clôture (indice)' : 'Cours de clôture',
                     type: 'line',
                     data: closeData,
                     smooth: true,
                     lineStyle: {
-                        color: '#ff7f0e'
+                        color: isCAC40Index ? '#b91c1c' : '#ff7f0e',
+                        width: isCAC40Index ? 3 : 2
                     },
                     areaStyle: {
                         color: {
@@ -241,19 +281,31 @@ const CoursDeBoursePage = () => {
                             y: 0,
                             x2: 0,
                             y2: 1,
-                            colorStops: [
-                                {
-                                    offset: 0,
-                                    color: 'rgba(255, 127, 14, 0.3)'
-                                },
-                                {
-                                    offset: 1,
-                                    color: 'rgba(255, 127, 14, 0.1)'
-                                }
-                            ]
+                            colorStops: isCAC40Index
+                                ? [
+                                      {
+                                          offset: 0,
+                                          color: 'rgba(220, 38, 38, 0.3)'
+                                      },
+                                      {
+                                          offset: 1,
+                                          color: 'rgba(220, 38, 38, 0.1)'
+                                      }
+                                  ]
+                                : [
+                                      {
+                                          offset: 0,
+                                          color: 'rgba(255, 127, 14, 0.3)'
+                                      },
+                                      {
+                                          offset: 1,
+                                          color: 'rgba(255, 127, 14, 0.1)'
+                                      }
+                                  ]
                         }
                     },
-                    symbol: 'none'
+                    symbol: isCAC40Index ? 'diamond' : 'none',
+                    symbolSize: isCAC40Index ? 4 : 2
                 }
             ]
         };
@@ -294,9 +346,14 @@ const CoursDeBoursePage = () => {
     return (
         <div className='container mx-auto px-4 py-8'>
             <div className='mb-6'>
-                <h1 className='mb-2 text-center text-3xl font-bold'>Cours de Bourse</h1>
+                <h1 className='mb-2 text-center text-3xl font-bold'>
+                    {symbol === '^FCHI' ? '📈 Indice CAC 40' : '💰 Cours de Bourse'}
+                </h1>
                 <p className='text-center text-gray-600'>
                     Symbole: <span className='font-semibold'>{symbol}</span>
+                    {symbol === '^FCHI' && (
+                        <span className='ml-2 text-sm text-red-600'>(Indice de référence français)</span>
+                    )}
                 </p>
 
                 {/* Bouton d'export PDF */}
@@ -325,24 +382,28 @@ const CoursDeBoursePage = () => {
                 {stats && (
                     <div className='mb-6 rounded-lg bg-gray-50 p-4 shadow-sm'>
                         <h3 className='mb-3 text-lg font-semibold text-gray-800'>
-                            Statistiques de la période - {stats.companyName}
+                            {symbol === '^FCHI'
+                                ? `📊 Statistiques de l'indice - ${stats.companyName}`
+                                : `Statistiques de la période - ${stats.companyName}`}
                         </h3>
                         <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
                             <div className='text-center'>
-                                <div className='text-2xl font-bold text-blue-600'>
-                                    {stats.openingValue.toFixed(2)} {stats.currency}
+                                <div
+                                    className={`text-2xl font-bold ${symbol === '^FCHI' ? 'text-red-600' : 'text-blue-600'}`}>
+                                    {stats.openingValue.toFixed(symbol === '^FCHI' ? 0 : 2)} {stats.currency}
                                 </div>
                                 <div className='text-sm text-gray-600'>
-                                    Ouverture
+                                    {symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}
                                     <br />({stats.firstDate})
                                 </div>
                             </div>
                             <div className='text-center'>
-                                <div className='text-2xl font-bold text-orange-600'>
-                                    {stats.closingValue.toFixed(2)} {stats.currency}
+                                <div
+                                    className={`text-2xl font-bold ${symbol === '^FCHI' ? 'text-red-800' : 'text-orange-600'}`}>
+                                    {stats.closingValue.toFixed(symbol === '^FCHI' ? 0 : 2)} {stats.currency}
                                 </div>
                                 <div className='text-sm text-gray-600'>
-                                    Clôture
+                                    {symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}
                                     <br />({stats.lastDate})
                                 </div>
                             </div>
@@ -357,9 +418,12 @@ const CoursDeBoursePage = () => {
                             </div>
                             <div className='text-center'>
                                 <div className='text-2xl font-bold text-purple-600'>
-                                    {(stats.closingValue - stats.openingValue).toFixed(2)} {stats.currency}
+                                    {(stats.closingValue - stats.openingValue).toFixed(symbol === '^FCHI' ? 0 : 2)}{' '}
+                                    {stats.currency}
                                 </div>
-                                <div className='text-sm text-gray-600'>Différence absolue</div>
+                                <div className='text-sm text-gray-600'>
+                                    {symbol === '^FCHI' ? 'Différence (points)' : 'Différence absolue'}
+                                </div>
                             </div>
                         </div>
                     </div>

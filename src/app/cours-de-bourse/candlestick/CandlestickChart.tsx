@@ -13,6 +13,7 @@ interface YahooFinanceData {
         shortName?: string;
         currency: string;
         symbol: string;
+        instrumentType?: string;
     };
     timestamp: number[];
     indicators: {
@@ -103,6 +104,9 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                 const resultData = json.chart.result[0];
                 setData(resultData);
 
+                // Détecter si c'est l'indice CAC 40
+                const isCAC40Index = symbol === '^FCHI' || resultData.meta.instrumentType === 'INDEX';
+
                 // Calculer les statistiques avec les bonnes dates
                 if (resultData.timestamp && resultData.indicators.quote[0]) {
                     const timestamps = resultData.timestamp;
@@ -142,7 +146,7 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                         firstDate: new Date(timestamps[firstOpenIndex] * 1000).toLocaleDateString('fr-FR'),
                         lastDate: new Date(timestamps[lastCloseIndex] * 1000).toLocaleDateString('fr-FR'),
                         companyName: resultData.meta.longName || resultData.meta.shortName || symbol,
-                        currency: resultData.meta.currency || 'EUR'
+                        currency: isCAC40Index ? 'points' : resultData.meta.currency || 'EUR'
                     });
                 }
             } catch (error) {
@@ -163,6 +167,10 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
 
         const timestamps = data.timestamp;
         const quotes = data.indicators.quote[0];
+
+        // Détecter si c'est l'indice CAC 40
+        const isCAC40Index = symbol === '^FCHI' || data.meta.instrumentType === 'INDEX';
+        const currency = isCAC40Index ? 'points' : data.meta.currency || 'EUR';
 
         // Préparer les données avec les timestamps exacts et filtrer les valeurs nulles
         const validData = timestamps
@@ -198,11 +206,21 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
         if (chartType === 'candlestick') {
             option = {
                 title: {
-                    text: `Graphique en Chandelier: ${data.meta.longName || data.meta.shortName || symbol}`,
+                    text: isCAC40Index
+                        ? `📈 ${data.meta.longName || data.meta.shortName || symbol} (Indice Boursier)`
+                        : `💰 Graphique en Chandelier: ${data.meta.longName || data.meta.shortName || symbol}`,
                     left: 'center',
                     textStyle: {
                         fontSize: 18,
-                        fontWeight: 'bold'
+                        fontWeight: 'bold',
+                        color: isCAC40Index ? '#dc2626' : '#1f2937'
+                    },
+                    subtext: isCAC40Index
+                        ? "Évolution de l'indice de référence français (OHLC)"
+                        : `Évolution du cours en chandelier (OHLC) - ${currency}`,
+                    subtextStyle: {
+                        fontSize: 12,
+                        color: '#666666'
                     }
                 },
                 tooltip: {
@@ -210,16 +228,25 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                     formatter: function (params: any) {
                         const dataIndex = params[0].dataIndex;
                         const item = validData[dataIndex];
-                        const currency = data.meta.currency || 'EUR';
-                        return `
+                        const unit = isCAC40Index ? 'points' : currency;
+                        const precision = isCAC40Index ? 0 : 2;
+
+                        let content = `
                             <div style="padding: 8px;">
                                 <div style="font-weight: bold; margin-bottom: 4px;">${item!.date}</div>
-                                <div style="color: #1e40af;">Ouverture: ${item!.open.toFixed(2)} ${currency}</div>
-                                <div style="color: #ea580c;">Clôture: ${item!.close.toFixed(2)} ${currency}</div>
-                                <div style="color: #dc2626;">Plus bas: ${item!.low.toFixed(2)} ${currency}</div>
-                                <div style="color: #16a34a;">Plus haut: ${item!.high.toFixed(2)} ${currency}</div>
+                                <div style="color: #1e40af;">Ouverture: ${item!.open.toFixed(precision)} ${unit}</div>
+                                <div style="color: #ea580c;">Clôture: ${item!.close.toFixed(precision)} ${unit}</div>
+                                <div style="color: #dc2626;">Plus bas: ${item!.low.toFixed(precision)} ${unit}</div>
+                                <div style="color: #16a34a;">Plus haut: ${item!.high.toFixed(precision)} ${unit}</div>
                             </div>
                         `;
+
+                        if (isCAC40Index) {
+                            content +=
+                                '<div style="font-size: 11px; color: #666; margin-top: 4px;">📊 Indice de référence des 40 plus grandes capitalisations françaises</div>';
+                        }
+
+                        return content;
                     }
                 },
                 grid: {
@@ -241,20 +268,31 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                 },
                 yAxis: {
                     type: 'value',
+                    name: isCAC40Index ? "Valeur de l'indice (points)" : `Prix (${currency})`,
+                    nameTextStyle: {
+                        color: isCAC40Index ? '#dc2626' : '#1f2937',
+                        fontWeight: 'bold'
+                    },
                     axisLabel: {
-                        formatter: `{value} ${data.meta.currency || 'EUR'}`
+                        formatter: function (value: number) {
+                            if (isCAC40Index) {
+                                return value.toFixed(0) + ' pts';
+                            } else {
+                                return `${value.toFixed(2)} ${currency}`;
+                            }
+                        }
                     }
                 },
                 series: [
                     {
-                        name: 'Cours',
+                        name: isCAC40Index ? 'Indice CAC 40' : 'Cours',
                         type: 'candlestick',
                         data: candlestickData,
                         itemStyle: {
-                            color: '#00da3c', // Couleur pour les bougies haussières
-                            color0: '#ec0000', // Couleur pour les bougies baissières
-                            borderColor: '#00da3c',
-                            borderColor0: '#ec0000'
+                            color: isCAC40Index ? '#dc2626' : '#00da3c', // Couleur pour les bougies haussières
+                            color0: isCAC40Index ? '#b91c1c' : '#ec0000', // Couleur pour les bougies baissières
+                            borderColor: isCAC40Index ? '#dc2626' : '#00da3c',
+                            borderColor0: isCAC40Index ? '#b91c1c' : '#ec0000'
                         }
                     }
                 ]
@@ -263,23 +301,46 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
             // Graphique en lignes (comme l'original)
             option = {
                 title: {
-                    text: `Évolution du cours: ${data.meta.longName || data.meta.shortName || symbol}`,
-                    left: 'center'
+                    text: isCAC40Index
+                        ? `📈 ${data.meta.longName || data.meta.shortName || symbol} (Indice Boursier)`
+                        : `💰 Évolution du cours: ${data.meta.longName || data.meta.shortName || symbol}`,
+                    left: 'center',
+                    textStyle: {
+                        color: isCAC40Index ? '#dc2626' : '#1f2937'
+                    },
+                    subtext: isCAC40Index
+                        ? "Évolution de l'indice de référence français"
+                        : `Évolution du cours en ${currency}`,
+                    subtextStyle: {
+                        fontSize: 12,
+                        color: '#666666'
+                    }
                 },
                 tooltip: {
                     trigger: 'axis',
                     formatter: function (params: any) {
                         const date = params[0].axisValue;
-                        const currency = data.meta.currency || 'EUR';
                         let content = `<strong>${date}</strong><br/>`;
                         params.forEach((param: any) => {
-                            content += `${param.seriesName}: <strong>${param.value.toFixed(2)} ${currency}</strong><br/>`;
+                            const label = isCAC40Index
+                                ? param.seriesName.includes('ouverture')
+                                    ? "Valeur d'ouverture (indice)"
+                                    : 'Valeur de clôture (indice)'
+                                : param.seriesName;
+                            const unit = isCAC40Index ? 'points' : currency;
+                            const precision = isCAC40Index ? 0 : 2;
+                            content += `${label}: <strong>${param.value.toFixed(precision)} ${unit}</strong><br/>`;
                         });
+                        if (isCAC40Index) {
+                            content += '📊 Indice de référence des 40 plus grandes capitalisations françaises';
+                        }
                         return content;
                     }
                 },
                 legend: {
-                    data: ["Cours d'ouverture", 'Cours de clôture'],
+                    data: isCAC40Index
+                        ? ["Valeur d'ouverture (indice)", 'Valeur de clôture (indice)']
+                        : ["Cours d'ouverture", 'Cours de clôture'],
                     top: 30
                 },
                 grid: {
@@ -301,28 +362,42 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                 },
                 yAxis: {
                     type: 'value',
+                    name: isCAC40Index ? "Valeur de l'indice (points)" : `Prix (${currency})`,
+                    nameTextStyle: {
+                        color: isCAC40Index ? '#dc2626' : '#1f2937',
+                        fontWeight: 'bold'
+                    },
                     axisLabel: {
-                        formatter: `{value} ${data.meta.currency || 'EUR'}`
+                        formatter: function (value: number) {
+                            if (isCAC40Index) {
+                                return value.toFixed(0) + ' pts';
+                            } else {
+                                return `${value.toFixed(2)} ${currency}`;
+                            }
+                        }
                     }
                 },
                 series: [
                     {
-                        name: "Cours d'ouverture",
+                        name: isCAC40Index ? "Valeur d'ouverture (indice)" : "Cours d'ouverture",
                         type: 'line',
                         data: openData,
                         smooth: true,
                         lineStyle: {
-                            color: '#1f77b4'
+                            color: isCAC40Index ? '#dc2626' : '#1f77b4',
+                            width: isCAC40Index ? 3 : 2
                         },
-                        symbol: 'none'
+                        symbol: isCAC40Index ? 'diamond' : 'none',
+                        symbolSize: isCAC40Index ? 4 : 2
                     },
                     {
-                        name: 'Cours de clôture',
+                        name: isCAC40Index ? 'Valeur de clôture (indice)' : 'Cours de clôture',
                         type: 'line',
                         data: closeData,
                         smooth: true,
                         lineStyle: {
-                            color: '#ff7f0e'
+                            color: isCAC40Index ? '#b91c1c' : '#ff7f0e',
+                            width: isCAC40Index ? 3 : 2
                         },
                         areaStyle: {
                             color: {
@@ -331,19 +406,31 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                                 y: 0,
                                 x2: 0,
                                 y2: 1,
-                                colorStops: [
-                                    {
-                                        offset: 0,
-                                        color: 'rgba(255, 127, 14, 0.3)'
-                                    },
-                                    {
-                                        offset: 1,
-                                        color: 'rgba(255, 127, 14, 0.1)'
-                                    }
-                                ]
+                                colorStops: isCAC40Index
+                                    ? [
+                                          {
+                                              offset: 0,
+                                              color: 'rgba(220, 38, 38, 0.3)'
+                                          },
+                                          {
+                                              offset: 1,
+                                              color: 'rgba(220, 38, 38, 0.1)'
+                                          }
+                                      ]
+                                    : [
+                                          {
+                                              offset: 0,
+                                              color: 'rgba(255, 127, 14, 0.3)'
+                                          },
+                                          {
+                                              offset: 1,
+                                              color: 'rgba(255, 127, 14, 0.1)'
+                                          }
+                                      ]
                             }
                         },
-                        symbol: 'none'
+                        symbol: isCAC40Index ? 'diamond' : 'none',
+                        symbolSize: isCAC40Index ? 4 : 2
                     }
                 ]
             };
@@ -384,36 +471,40 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
             {stats && (
                 <div className='mb-6 rounded-lg bg-gray-50 p-4 shadow-sm'>
                     <h3 className='mb-3 text-lg font-semibold text-gray-800'>
-                        Statistiques de la période - {stats.companyName}
+                        {symbol === '^FCHI'
+                            ? `📊 Statistiques de l'indice - ${stats.companyName}`
+                            : `Statistiques de la période - ${stats.companyName}`}
                     </h3>
                     <div className='grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6'>
                         <div className='text-center'>
-                            <div className='text-xl font-bold text-blue-600'>
-                                {stats.openingValue.toFixed(2)} {stats.currency}
+                            <div
+                                className={`text-xl font-bold ${symbol === '^FCHI' ? 'text-red-600' : 'text-blue-600'}`}>
+                                {stats.openingValue.toFixed(symbol === '^FCHI' ? 0 : 2)} {stats.currency}
                             </div>
                             <div className='text-sm text-gray-600'>
-                                Ouverture
+                                {symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}
                                 <br />({stats.firstDate})
                             </div>
                         </div>
                         <div className='text-center'>
-                            <div className='text-xl font-bold text-orange-600'>
-                                {stats.closingValue.toFixed(2)} {stats.currency}
+                            <div
+                                className={`text-xl font-bold ${symbol === '^FCHI' ? 'text-red-800' : 'text-orange-600'}`}>
+                                {stats.closingValue.toFixed(symbol === '^FCHI' ? 0 : 2)} {stats.currency}
                             </div>
                             <div className='text-sm text-gray-600'>
-                                Clôture
+                                {symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}
                                 <br />({stats.lastDate})
                             </div>
                         </div>
                         <div className='text-center'>
                             <div className='text-xl font-bold text-green-600'>
-                                {stats.highestValue.toFixed(2)} {stats.currency}
+                                {stats.highestValue.toFixed(symbol === '^FCHI' ? 0 : 2)} {stats.currency}
                             </div>
                             <div className='text-sm text-gray-600'>Plus haut</div>
                         </div>
                         <div className='text-center'>
                             <div className='text-xl font-bold text-red-600'>
-                                {stats.lowestValue.toFixed(2)} {stats.currency}
+                                {stats.lowestValue.toFixed(symbol === '^FCHI' ? 0 : 2)} {stats.currency}
                             </div>
                             <div className='text-sm text-gray-600'>Plus bas</div>
                         </div>
@@ -425,9 +516,12 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                         </div>
                         <div className='text-center'>
                             <div className='text-xl font-bold text-indigo-600'>
-                                {(stats.highestValue - stats.lowestValue).toFixed(2)} {stats.currency}
+                                {(stats.highestValue - stats.lowestValue).toFixed(symbol === '^FCHI' ? 0 : 2)}{' '}
+                                {stats.currency}
                             </div>
-                            <div className='text-sm text-gray-600'>Amplitude</div>
+                            <div className='text-sm text-gray-600'>
+                                {symbol === '^FCHI' ? 'Amplitude (points)' : 'Amplitude'}
+                            </div>
                         </div>
                     </div>
                 </div>

@@ -38,12 +38,15 @@ export default function ReportExportPage() {
             try {
                 const response = await fetch('/societes.json');
                 const data = await response.json();
-                const filteredData = data.filter((s: Societe) => s.symbole !== '^FCHI');
-                setSocietes(filteredData);
+                // Garder le CAC 40 en premier, puis les autres sociétés
+                const cacIndex = data.find((s: Societe) => s.symbole === '^FCHI');
+                const otherSocietes = data.filter((s: Societe) => s.symbole !== '^FCHI');
+                const allSocietes = cacIndex ? [cacIndex, ...otherSocietes] : otherSocietes;
+                setSocietes(allSocietes);
 
-                // Sélectionner seulement BNP.PA par défaut pour les tests
-                const defaultSymbols = ['BNP.PA'];
-                const defaultSelected = filteredData
+                // Sélectionner le CAC 40 et BNP.PA par défaut pour les tests
+                const defaultSymbols = ['^FCHI', 'BNP.PA'];
+                const defaultSelected = allSocietes
                     .filter((s: Societe) => defaultSymbols.includes(s.symbole))
                     .map((s: Societe) => s.symbole);
                 setSelectedSocietes(defaultSelected);
@@ -119,8 +122,13 @@ export default function ReportExportPage() {
         const indicators = chartData.indicators?.quote?.[0];
         const closes = indicators?.close || [];
         const opens = indicators?.open || [];
+        const meta = chartData.meta || {};
 
         console.log(`Timestamps: ${timestamps.length}, Closes: ${closes.length}, Opens: ${opens.length}`);
+
+        // Détecter si c'est l'indice CAC 40
+        const isCAC40Index = symbol === '^FCHI' || meta.instrumentType === 'INDEX';
+        console.log(`${symbol} est un indice: ${isCAC40Index}`);
 
         // Créer un container temporaire pour le graphique
         const chartContainer = document.createElement('div');
@@ -151,22 +159,40 @@ export default function ReportExportPage() {
             return null;
         }
 
-        // Configuration du graphique
+        // Configuration du graphique spécialisée selon le type
+        const currency = isCAC40Index ? 'points' : meta.currency || 'EUR';
+        const chartTitle = isCAC40Index ? `📈 ${companyName} (Indice Boursier)` : `💰 Cours de Bourse - ${companyName}`;
+
         const option = {
             title: {
-                text: `Cours de Bourse - ${companyName}`,
+                text: chartTitle,
                 left: 'center',
                 textStyle: {
                     fontSize: 16,
-                    fontWeight: 'bold'
+                    fontWeight: 'bold',
+                    color: isCAC40Index ? '#dc2626' : '#1f2937'
+                },
+                subtext: isCAC40Index
+                    ? "Évolution de l'indice de référence français"
+                    : `Évolution du cours en ${currency}`,
+                subtextStyle: {
+                    fontSize: 12,
+                    color: '#666666'
                 }
             },
             tooltip: {
                 trigger: 'axis',
                 formatter: function (params: any) {
                     const dataPoint = params[0];
-                    const currency = chartData.meta?.currency || 'EUR';
-                    return `Date: ${dataPoint.name}<br/>Cours: ${dataPoint.value[1].toFixed(2)} ${currency}`;
+                    const unit = isCAC40Index ? 'points' : currency;
+                    const label = isCAC40Index ? "Valeur de l'indice" : 'Cours';
+                    const value = dataPoint.value[1];
+
+                    if (isCAC40Index) {
+                        return `Date: ${dataPoint.name}<br/>${label}: ${value.toFixed(2)} ${unit}<br/>📊 Indice de référence des 40 plus grandes capitalisations françaises`;
+                    } else {
+                        return `Date: ${dataPoint.name}<br/>${label}: ${value.toFixed(2)} ${unit}`;
+                    }
                 }
             },
             xAxis: {
@@ -182,28 +208,81 @@ export default function ReportExportPage() {
             yAxis: {
                 type: 'value',
                 scale: true,
-                name: `Prix (${chartData.meta?.currency || 'EUR'})`,
+                name: isCAC40Index ? "Valeur de l'indice (points)" : `Prix (${currency})`,
+                nameTextStyle: {
+                    color: isCAC40Index ? '#dc2626' : '#1f2937',
+                    fontWeight: 'bold'
+                },
                 splitLine: {
                     show: true,
                     lineStyle: {
                         type: 'dashed'
                     }
+                },
+                axisLabel: {
+                    formatter: function (value: number) {
+                        if (isCAC40Index) {
+                            return value.toFixed(0) + ' pts';
+                        } else {
+                            return value.toFixed(2) + ' ' + currency;
+                        }
+                    }
                 }
             },
             series: [
                 {
-                    name: 'Cours',
+                    name: isCAC40Index ? 'CAC 40 (Indice)' : 'Cours',
                     type: 'line',
                     smooth: true,
                     data: validData,
                     itemStyle: {
-                        color: '#3B82F6'
+                        color: isCAC40Index ? '#dc2626' : '#3B82F6'
                     },
                     lineStyle: {
-                        width: 2
+                        width: isCAC40Index ? 3 : 2,
+                        color: isCAC40Index ? '#dc2626' : '#3B82F6'
                     },
-                    symbol: 'circle',
-                    symbolSize: 2
+                    symbol: isCAC40Index ? 'diamond' : 'circle',
+                    symbolSize: isCAC40Index ? 4 : 2,
+                    areaStyle: isCAC40Index
+                        ? {
+                              color: {
+                                  type: 'linear',
+                                  x: 0,
+                                  y: 0,
+                                  x2: 0,
+                                  y2: 1,
+                                  colorStops: [
+                                      {
+                                          offset: 0,
+                                          color: 'rgba(220, 38, 38, 0.3)'
+                                      },
+                                      {
+                                          offset: 1,
+                                          color: 'rgba(220, 38, 38, 0.1)'
+                                      }
+                                  ]
+                              }
+                          }
+                        : {
+                              color: {
+                                  type: 'linear',
+                                  x: 0,
+                                  y: 0,
+                                  x2: 0,
+                                  y2: 1,
+                                  colorStops: [
+                                      {
+                                          offset: 0,
+                                          color: 'rgba(59, 130, 246, 0.2)'
+                                      },
+                                      {
+                                          offset: 1,
+                                          color: 'rgba(59, 130, 246, 0.05)'
+                                      }
+                                  ]
+                              }
+                          }
                 }
             ],
             grid: {
@@ -215,6 +294,7 @@ export default function ReportExportPage() {
         };
 
         chart.setOption(option);
+        chart.setOption(option);
 
         // Attendre que le graphique soit complètement rendu
         await new Promise((resolve) => setTimeout(resolve, 1000));
@@ -222,14 +302,13 @@ export default function ReportExportPage() {
         // Calculer les statistiques
         const firstValidIndex = 0;
         const lastValidIndex = validData.length - 1;
-        const currency = chartData.meta?.currency || 'EUR';
 
         const stats = {
             openingValue: validData[firstValidIndex][1],
             closingValue: validData[lastValidIndex][1],
             firstDate: validData[firstValidIndex][0],
             lastDate: validData[lastValidIndex][0],
-            currency: currency
+            currency: isCAC40Index ? 'points' : currency
         };
 
         console.log(`Statistiques pour ${symbol}:`, stats);
