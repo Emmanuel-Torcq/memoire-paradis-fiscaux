@@ -8,7 +8,7 @@ import { useSearchParams } from 'next/navigation';
 import { exportSingleChart } from '@/utils/pdfExport';
 
 import * as echarts from 'echarts';
-import { Download, FileText } from 'lucide-react';
+import { ChevronDown, ChevronUp, Download, FileText } from 'lucide-react';
 
 interface YahooFinanceData {
     meta: {
@@ -44,6 +44,21 @@ const CoursDeBoursePage = () => {
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [isExporting, setIsExporting] = useState(false);
+    const [tableData, setTableData] = useState<
+        Array<{
+            date: string;
+            dateForSort: Date;
+            open: number;
+            close: number;
+            variation: number;
+            variationPercent: number;
+        }>
+    >([]);
+    const [sortConfig, setSortConfig] = useState<{
+        key: string;
+        direction: 'asc' | 'desc';
+    } | null>(null);
+    const [showTable, setShowTable] = useState(false);
 
     // Fonction pour exporter en PDF
     const handleExportPDF = async () => {
@@ -145,6 +160,56 @@ const CoursDeBoursePage = () => {
         fetchData();
     }, [symbol]);
 
+    // Fonction pour trier le tableau
+    const handleSort = (key: string) => {
+        let direction: 'asc' | 'desc' = 'asc';
+        if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
+            direction = 'desc';
+        }
+        setSortConfig({ key, direction });
+    };
+
+    // Données triées pour le tableau
+    const sortedTableData = React.useMemo(() => {
+        if (!sortConfig) return tableData;
+
+        return [...tableData].sort((a, b) => {
+            const aValue = a[sortConfig.key as keyof typeof a];
+            const bValue = b[sortConfig.key as keyof typeof b];
+
+            if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+            if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+            return 0;
+        });
+    }, [tableData, sortConfig]);
+
+    // Composant pour l'en-tête de colonne avec tri
+    const SortableHeader = ({ column, children }: { column: string; children: React.ReactNode }) => (
+        <th
+            className='cursor-pointer px-4 py-3 text-left transition-colors select-none hover:bg-gray-100'
+            onClick={() => handleSort(column)}>
+            <div className='flex items-center gap-2'>
+                {children}
+                <div className='flex flex-col'>
+                    <ChevronUp
+                        className={`h-3 w-3 ${
+                            sortConfig?.key === column && sortConfig.direction === 'asc'
+                                ? 'text-blue-600'
+                                : 'text-gray-400'
+                        }`}
+                    />
+                    <ChevronDown
+                        className={`-mt-1 h-3 w-3 ${
+                            sortConfig?.key === column && sortConfig.direction === 'desc'
+                                ? 'text-blue-600'
+                                : 'text-gray-400'
+                        }`}
+                    />
+                </div>
+            </div>
+        </th>
+    );
+
     useEffect(() => {
         if (!data || !chartRef.current) return;
 
@@ -178,6 +243,21 @@ const CoursDeBoursePage = () => {
         const validDates = validData.map((item) => item!.date);
         const openData = validData.map((item) => item!.open);
         const closeData = validData.map((item) => item!.close);
+
+        // Préparer les données pour le tableau
+        const tableDataForState = validData.map((item) => {
+            const variation = item!.close - item!.open;
+            const variationPercent = (variation / item!.open) * 100;
+            return {
+                date: item!.date,
+                dateForSort: new Date(item!.timestamp * 1000),
+                open: item!.open,
+                close: item!.close,
+                variation,
+                variationPercent
+            };
+        });
+        setTableData(tableDataForState);
 
         const option = {
             title: {
@@ -357,7 +437,7 @@ const CoursDeBoursePage = () => {
                 </p>
 
                 {/* Bouton d'export PDF */}
-                <div className='mt-4 flex justify-center'>
+                <div className='mt-4 flex justify-center gap-4'>
                     <button
                         onClick={handleExportPDF}
                         disabled={isExporting || loading || !!error}
@@ -373,6 +453,12 @@ const CoursDeBoursePage = () => {
                                 Exporter en PDF
                             </>
                         )}
+                    </button>
+
+                    <button
+                        onClick={() => setShowTable(!showTable)}
+                        className='flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white shadow-md transition-colors hover:bg-blue-700'>
+                        📊 {showTable ? 'Masquer' : 'Afficher'} le tableau
                     </button>
                 </div>
             </div>
@@ -431,6 +517,100 @@ const CoursDeBoursePage = () => {
 
                 {/* Graphique */}
                 <div ref={chartRef} style={{ width: '100%', height: '500px' }} />
+
+                {/* Tableau des données */}
+                {showTable && tableData.length > 0 && (
+                    <div className='mt-8'>
+                        <div className='mb-4 flex items-center justify-between'>
+                            <h3 className='text-lg font-semibold text-gray-800'>
+                                📊 Données détaillées ({tableData.length} points)
+                            </h3>
+                            <div className='text-sm text-gray-600'>Cliquez sur les en-têtes pour trier</div>
+                        </div>
+
+                        <div className='overflow-x-auto rounded-lg border border-gray-200 shadow-sm'>
+                            <table className='min-w-full bg-white'>
+                                <thead className='border-b border-gray-200 bg-gray-50'>
+                                    <tr>
+                                        <SortableHeader column='dateForSort'>Date</SortableHeader>
+                                        <SortableHeader column='open'>
+                                            {symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}
+                                        </SortableHeader>
+                                        <SortableHeader column='close'>
+                                            {symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}
+                                        </SortableHeader>
+                                        <SortableHeader column='variation'>
+                                            {symbol === '^FCHI' ? 'Variation (points)' : 'Variation'}
+                                        </SortableHeader>
+                                        <SortableHeader column='variationPercent'>Variation %</SortableHeader>
+                                    </tr>
+                                </thead>
+                                <tbody className='divide-y divide-gray-200'>
+                                    {sortedTableData.map((row, index) => {
+                                        const precision = symbol === '^FCHI' ? 0 : 2;
+                                        const isPositive = row.variation >= 0;
+
+                                        return (
+                                            <tr key={index} className='transition-colors hover:bg-gray-50'>
+                                                <td className='px-4 py-3 text-sm font-medium text-gray-900'>
+                                                    {row.date}
+                                                </td>
+                                                <td className='px-4 py-3 text-sm text-gray-700'>
+                                                    {row.open.toFixed(precision)} {stats?.currency}
+                                                </td>
+                                                <td className='px-4 py-3 text-sm text-gray-700'>
+                                                    {row.close.toFixed(precision)} {stats?.currency}
+                                                </td>
+                                                <td
+                                                    className={`px-4 py-3 text-sm font-medium ${
+                                                        isPositive ? 'text-green-600' : 'text-red-600'
+                                                    }`}>
+                                                    {isPositive ? '+' : ''}
+                                                    {row.variation.toFixed(precision)} {stats?.currency}
+                                                </td>
+                                                <td
+                                                    className={`px-4 py-3 text-sm font-medium ${
+                                                        isPositive ? 'text-green-600' : 'text-red-600'
+                                                    }`}>
+                                                    {isPositive ? '+' : ''}
+                                                    {row.variationPercent.toFixed(2)}%
+                                                </td>
+                                            </tr>
+                                        );
+                                    })}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        {/* Résumé du tableau */}
+                        <div className='mt-4 grid grid-cols-2 gap-4 rounded-lg bg-gray-50 p-4 md:grid-cols-4'>
+                            <div className='text-center'>
+                                <div className='text-lg font-semibold text-blue-600'>
+                                    {tableData.filter((row) => row.variation > 0).length}
+                                </div>
+                                <div className='text-xs text-gray-600'>Jours positifs</div>
+                            </div>
+                            <div className='text-center'>
+                                <div className='text-lg font-semibold text-red-600'>
+                                    {tableData.filter((row) => row.variation < 0).length}
+                                </div>
+                                <div className='text-xs text-gray-600'>Jours négatifs</div>
+                            </div>
+                            <div className='text-center'>
+                                <div className='text-lg font-semibold text-green-600'>
+                                    {Math.max(...tableData.map((row) => row.variationPercent)).toFixed(2)}%
+                                </div>
+                                <div className='text-xs text-gray-600'>Plus forte hausse</div>
+                            </div>
+                            <div className='text-center'>
+                                <div className='text-lg font-semibold text-red-600'>
+                                    {Math.min(...tableData.map((row) => row.variationPercent)).toFixed(2)}%
+                                </div>
+                                <div className='text-xs text-gray-600'>Plus forte baisse</div>
+                            </div>
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );

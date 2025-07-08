@@ -5,7 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { exportSingleChart } from '@/utils/pdfExport';
 
 import * as echarts from 'echarts';
-import { Download, FileText } from 'lucide-react';
+import { ChevronDown, ChevronUp, Download, FileText } from 'lucide-react';
 
 interface YahooFinanceData {
     meta: {
@@ -47,6 +47,25 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     const [isExporting, setIsExporting] = useState(false);
+    const [tableData, setTableData] = useState<
+        Array<{
+            date: string;
+            dateForSort: Date;
+            open: number;
+            high: number;
+            low: number;
+            close: number;
+            variation: number;
+            variationPercent: number;
+            amplitude: number;
+            candleType: 'bullish' | 'bearish';
+        }>
+    >([]);
+    const [sortConfig, setSortConfig] = useState<{
+        key: string;
+        direction: 'asc' | 'desc';
+    } | null>(null);
+    const [showTable, setShowTable] = useState(false);
 
     // Fonction pour exporter en PDF
     const handleExportPDF = async () => {
@@ -160,6 +179,56 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
         fetchData();
     }, [symbol]);
 
+    // Fonction pour trier le tableau
+    const handleSort = (key: string) => {
+        let direction: 'asc' | 'desc' = 'asc';
+        if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
+            direction = 'desc';
+        }
+        setSortConfig({ key, direction });
+    };
+
+    // Données triées pour le tableau
+    const sortedTableData = React.useMemo(() => {
+        if (!sortConfig) return tableData;
+
+        return [...tableData].sort((a, b) => {
+            const aValue = a[sortConfig.key as keyof typeof a];
+            const bValue = b[sortConfig.key as keyof typeof b];
+
+            if (aValue < bValue) return sortConfig.direction === 'asc' ? -1 : 1;
+            if (aValue > bValue) return sortConfig.direction === 'asc' ? 1 : -1;
+            return 0;
+        });
+    }, [tableData, sortConfig]);
+
+    // Composant pour l'en-tête de colonne avec tri
+    const SortableHeader = ({ column, children }: { column: string; children: React.ReactNode }) => (
+        <th
+            className='cursor-pointer px-3 py-2 text-left text-sm transition-colors select-none hover:bg-gray-100'
+            onClick={() => handleSort(column)}>
+            <div className='flex items-center gap-1'>
+                {children}
+                <div className='flex flex-col'>
+                    <ChevronUp
+                        className={`h-2 w-2 ${
+                            sortConfig?.key === column && sortConfig.direction === 'asc'
+                                ? 'text-blue-600'
+                                : 'text-gray-400'
+                        }`}
+                    />
+                    <ChevronDown
+                        className={`-mt-0.5 h-2 w-2 ${
+                            sortConfig?.key === column && sortConfig.direction === 'desc'
+                                ? 'text-blue-600'
+                                : 'text-gray-400'
+                        }`}
+                    />
+                </div>
+            </div>
+        </th>
+    );
+
     useEffect(() => {
         if (!data || !chartRef.current) return;
 
@@ -197,6 +266,28 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
         const validDates = validData.map((item) => item!.date);
         const openData = validData.map((item) => item!.open);
         const closeData = validData.map((item) => item!.close);
+
+        // Préparer les données pour le tableau avec toutes les informations OHLC
+        const tableDataForState = validData.map((item) => {
+            const variation = item!.close - item!.open;
+            const variationPercent = (variation / item!.open) * 100;
+            const amplitude = item!.high - item!.low;
+            const candleType: 'bullish' | 'bearish' = item!.close >= item!.open ? 'bullish' : 'bearish';
+
+            return {
+                date: item!.date,
+                dateForSort: new Date(item!.timestamp * 1000),
+                open: item!.open,
+                high: item!.high,
+                low: item!.low,
+                close: item!.close,
+                variation,
+                variationPercent,
+                amplitude,
+                candleType
+            };
+        });
+        setTableData(tableDataForState);
 
         // Préparer les données pour le graphique en chandelier
         const candlestickData = validData.map((item) => [item!.open, item!.close, item!.low, item!.high]);
@@ -527,8 +618,8 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                 </div>
             )}
 
-            {/* Bouton d'export PDF */}
-            <div className='mb-4 flex justify-center'>
+            {/* Boutons d'export PDF et d'affichage du tableau */}
+            <div className='mb-4 flex justify-center gap-4'>
                 <button
                     onClick={handleExportPDF}
                     disabled={isExporting || loading || !!error}
@@ -545,10 +636,153 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                         </>
                     )}
                 </button>
+
+                <button
+                    onClick={() => setShowTable(!showTable)}
+                    className='flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white shadow-md transition-colors hover:bg-blue-700'>
+                    📊 {showTable ? 'Masquer' : 'Afficher'} le tableau OHLC
+                </button>
             </div>
 
             {/* Graphique */}
             <div ref={chartRef} style={{ width: '100%', height: '600px' }} />
+
+            {/* Tableau des données OHLC */}
+            {showTable && tableData.length > 0 && (
+                <div className='mt-8'>
+                    <div className='mb-4 flex items-center justify-between'>
+                        <h3 className='text-lg font-semibold text-gray-800'>
+                            📊 Données OHLC détaillées ({tableData.length} bougies)
+                        </h3>
+                        <div className='text-sm text-gray-600'>Cliquez sur les en-têtes pour trier</div>
+                    </div>
+
+                    <div className='overflow-x-auto rounded-lg border border-gray-200 shadow-sm'>
+                        <table className='min-w-full bg-white text-sm'>
+                            <thead className='border-b border-gray-200 bg-gray-50'>
+                                <tr>
+                                    <SortableHeader column='dateForSort'>Date</SortableHeader>
+                                    <SortableHeader column='open'>
+                                        {symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}
+                                    </SortableHeader>
+                                    <SortableHeader column='high'>
+                                        {symbol === '^FCHI' ? 'Plus haut (indice)' : 'Plus haut'}
+                                    </SortableHeader>
+                                    <SortableHeader column='low'>
+                                        {symbol === '^FCHI' ? 'Plus bas (indice)' : 'Plus bas'}
+                                    </SortableHeader>
+                                    <SortableHeader column='close'>
+                                        {symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}
+                                    </SortableHeader>
+                                    <SortableHeader column='variation'>
+                                        {symbol === '^FCHI' ? 'Variation (points)' : 'Variation'}
+                                    </SortableHeader>
+                                    <SortableHeader column='variationPercent'>Variation %</SortableHeader>
+                                    <SortableHeader column='amplitude'>
+                                        {symbol === '^FCHI' ? 'Amplitude (points)' : 'Amplitude'}
+                                    </SortableHeader>
+                                    <SortableHeader column='candleType'>Type</SortableHeader>
+                                </tr>
+                            </thead>
+                            <tbody className='divide-y divide-gray-200'>
+                                {sortedTableData.map((row, index) => {
+                                    const precision = symbol === '^FCHI' ? 0 : 2;
+                                    const isPositive = row.variation >= 0;
+
+                                    return (
+                                        <tr key={index} className='transition-colors hover:bg-gray-50'>
+                                            <td className='px-3 py-2 text-sm font-medium text-gray-900'>{row.date}</td>
+                                            <td className='px-3 py-2 text-sm text-gray-700'>
+                                                {row.open.toFixed(precision)} {stats?.currency}
+                                            </td>
+                                            <td className='px-3 py-2 text-sm font-medium text-green-600'>
+                                                {row.high.toFixed(precision)} {stats?.currency}
+                                            </td>
+                                            <td className='px-3 py-2 text-sm font-medium text-red-600'>
+                                                {row.low.toFixed(precision)} {stats?.currency}
+                                            </td>
+                                            <td className='px-3 py-2 text-sm font-medium text-gray-700'>
+                                                {row.close.toFixed(precision)} {stats?.currency}
+                                            </td>
+                                            <td
+                                                className={`px-3 py-2 text-sm font-medium ${
+                                                    isPositive ? 'text-green-600' : 'text-red-600'
+                                                }`}>
+                                                {isPositive ? '+' : ''}
+                                                {row.variation.toFixed(precision)} {stats?.currency}
+                                            </td>
+                                            <td
+                                                className={`px-3 py-2 text-sm font-medium ${
+                                                    isPositive ? 'text-green-600' : 'text-red-600'
+                                                }`}>
+                                                {isPositive ? '+' : ''}
+                                                {row.variationPercent.toFixed(2)}%
+                                            </td>
+                                            <td className='px-3 py-2 text-sm font-medium text-purple-600'>
+                                                {row.amplitude.toFixed(precision)} {stats?.currency}
+                                            </td>
+                                            <td className='px-3 py-2 text-sm'>
+                                                <span
+                                                    className={`inline-flex items-center rounded-full px-2 py-1 text-xs font-medium ${
+                                                        row.candleType === 'bullish'
+                                                            ? 'bg-green-100 text-green-800'
+                                                            : 'bg-red-100 text-red-800'
+                                                    }`}>
+                                                    {row.candleType === 'bullish' ? '📈 Haussier' : '📉 Baissier'}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {/* Résumé du tableau OHLC */}
+                    <div className='mt-4 grid grid-cols-2 gap-4 rounded-lg bg-gray-50 p-4 md:grid-cols-6'>
+                        <div className='text-center'>
+                            <div className='text-lg font-semibold text-green-600'>
+                                {tableData.filter((row) => row.candleType === 'bullish').length}
+                            </div>
+                            <div className='text-xs text-gray-600'>Bougies haussières</div>
+                        </div>
+                        <div className='text-center'>
+                            <div className='text-lg font-semibold text-red-600'>
+                                {tableData.filter((row) => row.candleType === 'bearish').length}
+                            </div>
+                            <div className='text-xs text-gray-600'>Bougies baissières</div>
+                        </div>
+                        <div className='text-center'>
+                            <div className='text-lg font-semibold text-green-600'>
+                                {Math.max(...tableData.map((row) => row.variationPercent)).toFixed(2)}%
+                            </div>
+                            <div className='text-xs text-gray-600'>Plus forte hausse</div>
+                        </div>
+                        <div className='text-center'>
+                            <div className='text-lg font-semibold text-red-600'>
+                                {Math.min(...tableData.map((row) => row.variationPercent)).toFixed(2)}%
+                            </div>
+                            <div className='text-xs text-gray-600'>Plus forte baisse</div>
+                        </div>
+                        <div className='text-center'>
+                            <div className='text-lg font-semibold text-purple-600'>
+                                {Math.max(...tableData.map((row) => row.amplitude)).toFixed(symbol === '^FCHI' ? 0 : 2)}{' '}
+                                {stats?.currency}
+                            </div>
+                            <div className='text-xs text-gray-600'>Plus grande amplitude</div>
+                        </div>
+                        <div className='text-center'>
+                            <div className='text-lg font-semibold text-blue-600'>
+                                {(tableData.reduce((sum, row) => sum + row.amplitude, 0) / tableData.length).toFixed(
+                                    symbol === '^FCHI' ? 0 : 2
+                                )}{' '}
+                                {stats?.currency}
+                            </div>
+                            <div className='text-xs text-gray-600'>Amplitude moyenne</div>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 };
