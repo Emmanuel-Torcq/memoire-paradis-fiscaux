@@ -7,6 +7,8 @@ import { ThemeProvider } from 'next-themes';
 
 import '@/app/globals.css';
 
+import NavigationBar from './home/NavigationBar';
+
 const geistSans = localFont({
     src: './fonts/GeistVF.woff',
     variable: '--font-geist-sans',
@@ -29,7 +31,12 @@ const Layout = ({ children }: Readonly<{ children: ReactNode }>) => {
         // ? https://react.dev/reference/react-dom/client/hydrateRoot#suppressing-unavoidable-hydration-mismatch-errors
         <html suppressHydrationWarning lang='en'>
             <body className={`${geistSans.variable} ${geistMono.variable} bg-background text-foreground antialiased`}>
-                <ThemeProvider attribute='class'>{children}</ThemeProvider>
+                <ThemeProvider attribute='class'>
+                    <main className='mx-auto flex min-h-screen max-w-7xl flex-col gap-6 px-3 py-6 font-[family-name:var(--font-geist-sans)] sm:gap-12 sm:px-6'>
+                        <NavigationBar />
+                        {children}
+                    </main>
+                </ThemeProvider>
             </body>
         </html>
     );

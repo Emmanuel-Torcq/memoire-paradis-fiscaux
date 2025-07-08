@@ -5,7 +5,10 @@ import { useRef } from 'react';
 
 import { useSearchParams } from 'next/navigation';
 
+import { exportSingleChart } from '@/utils/pdfExport';
+
 import * as echarts from 'echarts';
+import { Download, FileText } from 'lucide-react';
 
 interface YahooFinanceData {
     meta: {
@@ -39,6 +42,38 @@ const CoursDeBoursePage = () => {
     } | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
+    const [isExporting, setIsExporting] = useState(false);
+
+    // Fonction pour exporter en PDF
+    const handleExportPDF = async () => {
+        if (!chartRef.current || !data || !stats) {
+            alert('Aucune donnée à exporter');
+            return;
+        }
+
+        try {
+            setIsExporting(true);
+
+            await exportSingleChart(
+                chartRef.current,
+                {
+                    symbol: symbol,
+                    companyName: stats.companyName,
+                    statsData: stats
+                },
+                {
+                    title: 'Analyse Boursière',
+                    subtitle: `${stats.companyName} (${symbol})`,
+                    pageOrientation: 'landscape'
+                }
+            );
+        } catch (error) {
+            console.error("Erreur lors de l'export PDF:", error);
+            alert("Erreur lors de l'export PDF");
+        } finally {
+            setIsExporting(false);
+        }
+    };
 
     // Fetch data from local JSON file based on symbol
     useEffect(() => {
@@ -263,6 +298,26 @@ const CoursDeBoursePage = () => {
                 <p className='text-center text-gray-600'>
                     Symbole: <span className='font-semibold'>{symbol}</span>
                 </p>
+
+                {/* Bouton d'export PDF */}
+                <div className='mt-4 flex justify-center'>
+                    <button
+                        onClick={handleExportPDF}
+                        disabled={isExporting || loading || !!error}
+                        className='flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 font-medium text-white shadow-md transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'>
+                        {isExporting ? (
+                            <>
+                                <Download className='h-4 w-4 animate-spin' />
+                                Export en cours...
+                            </>
+                        ) : (
+                            <>
+                                <FileText className='h-4 w-4' />
+                                Exporter en PDF
+                            </>
+                        )}
+                    </button>
+                </div>
             </div>
 
             <div className='w-full'>
