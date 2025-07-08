@@ -296,11 +296,13 @@ const CoursDeBoursePage = () => {
                 data: isCAC40Index
                     ? ["Valeur d'ouverture (indice)", 'Valeur de clôture (indice)']
                     : ["Cours d'ouverture", 'Cours de clôture'],
-                top: 30
+                top: 60
             },
             grid: {
-                top: 80,
-                bottom: 60
+                top: 120,
+                bottom: 60,
+                left: '3%',
+                right: '4%'
             },
             xAxis: {
                 type: 'category',
