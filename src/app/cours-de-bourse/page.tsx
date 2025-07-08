@@ -59,17 +59,38 @@ const CoursDeBoursePage = () => {
                 const resultData = json.chart.result[0];
                 setData(resultData);
 
-                // Calculer les statistiques
-                if (resultData.indicators.quote[0]) {
-                    const openPrices = resultData.indicators.quote[0].open;
-                    const closePrices = resultData.indicators.quote[0].close;
+                // Calculer les statistiques avec les bonnes dates
+                if (resultData.timestamp && resultData.indicators.quote[0]) {
                     const timestamps = resultData.timestamp;
+                    const quotes = resultData.indicators.quote[0];
+
+                    // Vérifier les données dans la console
+                    console.log('Premier timestamp:', timestamps[0], '→', new Date(timestamps[0] * 1000));
+                    console.log(
+                        'Dernier timestamp:',
+                        timestamps[timestamps.length - 1],
+                        '→',
+                        new Date(timestamps[timestamps.length - 1] * 1000)
+                    );
+
+                    // Filtrer les valeurs valides
+                    const openValues = quotes.open.filter((val: number) => val !== null && !isNaN(val));
+                    const closeValues = quotes.close.filter((val: number) => val !== null && !isNaN(val));
+
+                    // Trouver les indices des premières et dernières valeurs valides
+                    const firstOpenIndex = quotes.open.findIndex((val: number) => val !== null && !isNaN(val));
+                    const lastCloseIndex =
+                        quotes.close
+                            .map((val: number, idx: number) => (val !== null && !isNaN(val) ? idx : -1))
+                            .filter((idx: number) => idx !== -1)
+                            .pop() || 0;
 
                     setStats({
-                        openingValue: openPrices[0], // Premier prix d'ouverture
-                        closingValue: closePrices[closePrices.length - 1], // Dernier prix de clôture
-                        firstDate: new Date(timestamps[0] * 1000).toLocaleDateString('fr-FR'),
-                        lastDate: new Date(timestamps[timestamps.length - 1] * 1000).toLocaleDateString('fr-FR'),
+                        openingValue: openValues[0] || 0,
+                        closingValue: closeValues[closeValues.length - 1] || 0,
+                        // Utiliser les timestamps réels correspondants aux données valides
+                        firstDate: new Date(timestamps[firstOpenIndex] * 1000).toLocaleDateString('fr-FR'),
+                        lastDate: new Date(timestamps[lastCloseIndex] * 1000).toLocaleDateString('fr-FR'),
                         companyName: resultData.meta.longName || resultData.meta.shortName || symbol,
                         currency: resultData.meta.currency || 'EUR'
                     });
@@ -89,9 +110,31 @@ const CoursDeBoursePage = () => {
         if (!data || !chartRef.current) return;
 
         const chart = echarts.init(chartRef.current);
-        const dates = data.timestamp.map((ts: number) => new Date(ts * 1000).toLocaleDateString('fr-FR'));
-        const openPrices = data.indicators.quote[0].open;
-        const closePrices = data.indicators.quote[0].close;
+
+        const timestamps = data.timestamp;
+        const quotes = data.indicators.quote[0];
+
+        // Préparer les données avec les timestamps exacts et filtrer les valeurs nulles
+        const validData = timestamps
+            .map((ts: number, index: number) => {
+                const open = quotes.open[index];
+                const close = quotes.close[index];
+
+                if (open !== null && close !== null && !isNaN(open) && !isNaN(close)) {
+                    return {
+                        date: new Date(ts * 1000).toLocaleDateString('fr-FR'),
+                        timestamp: ts,
+                        open,
+                        close
+                    };
+                }
+                return null;
+            })
+            .filter((item) => item !== null);
+
+        const validDates = validData.map((item) => item!.date);
+        const openData = validData.map((item) => item!.open);
+        const closeData = validData.map((item) => item!.close);
 
         const option = {
             title: {
@@ -120,8 +163,16 @@ const CoursDeBoursePage = () => {
             },
             xAxis: {
                 type: 'category',
-                data: dates,
-                boundaryGap: false
+                data: validDates,
+                boundaryGap: false,
+                axisLabel: {
+                    rotate: 45,
+                    formatter: function (value: string) {
+                        // Afficher une date sur 5 pour éviter l'encombrement
+                        const index = validDates.indexOf(value);
+                        return index % 5 === 0 ? value : '';
+                    }
+                }
             },
             yAxis: {
                 type: 'value',
@@ -133,7 +184,7 @@ const CoursDeBoursePage = () => {
                 {
                     name: "Cours d'ouverture",
                     type: 'line',
-                    data: openPrices,
+                    data: openData,
                     smooth: true,
                     lineStyle: {
                         color: '#1f77b4'
@@ -143,7 +194,7 @@ const CoursDeBoursePage = () => {
                 {
                     name: 'Cours de clôture',
                     type: 'line',
-                    data: closePrices,
+                    data: closeData,
                     smooth: true,
                     lineStyle: {
                         color: '#ff7f0e'

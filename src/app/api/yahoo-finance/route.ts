@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
 
   try {
     const url = `https://query1.finance.yahoo.com/v8/finance/chart/${symbol}?events=capitalGain%7Cdiv%7Csplit&formatted=true&includeAdjustedClose=true&interval=1d&period1=${period1}&period2=${period2}&symbol=${symbol}&userYfid=true&lang=fr-FR&region=FR`;
-    
+
     const response = await fetch(url, {
       headers: {
         'accept': '*/*',
@@ -28,7 +28,7 @@ export async function GET(request: NextRequest) {
     }
 
     const data = await response.json();
-    
+
     return NextResponse.json(data, {
       headers: {
         'Access-Control-Allow-Origin': '*',

@@ -1,10 +1,14 @@
 [
   {
+    "nom": "Indice CAC 40",
+    "symbole": "^FCHI"
+  },
+  {
     "nom": "ACCOR",
     "symbole": "AC.PA"
   },
   {
-    "nom": "AXA", 
+    "nom": "AXA",
     "symbole": "CS.PA"
   },
   {

@@ -62,21 +62,44 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                 const resultData = json.chart.result[0];
                 setData(resultData);
 
-                // Calculer les statistiques
-                if (resultData.indicators.quote[0]) {
-                    const openPrices = resultData.indicators.quote[0].open;
-                    const highPrices = resultData.indicators.quote[0].high;
-                    const lowPrices = resultData.indicators.quote[0].low;
-                    const closePrices = resultData.indicators.quote[0].close;
+                // Calculer les statistiques avec les bonnes dates
+                if (resultData.timestamp && resultData.indicators.quote[0]) {
                     const timestamps = resultData.timestamp;
+                    const quotes = resultData.indicators.quote[0];
+
+                    // Vérifier les données dans la console
+                    console.log('Premier timestamp:', timestamps[0], '→', new Date(timestamps[0] * 1000));
+                    console.log(
+                        'Dernier timestamp:',
+                        timestamps[timestamps.length - 1],
+                        '→',
+                        new Date(timestamps[timestamps.length - 1] * 1000)
+                    );
+
+                    // Filtrer les valeurs valides
+                    const openValues = quotes.open.filter((val: number) => val !== null && !isNaN(val));
+                    const closeValues = quotes.close.filter((val: number) => val !== null && !isNaN(val));
+                    const highValues = quotes.high
+                        ? quotes.high.filter((val: number) => val !== null && !isNaN(val))
+                        : [];
+                    const lowValues = quotes.low ? quotes.low.filter((val: number) => val !== null && !isNaN(val)) : [];
+
+                    // Trouver les indices des premières et dernières valeurs valides
+                    const firstOpenIndex = quotes.open.findIndex((val: number) => val !== null && !isNaN(val));
+                    const lastCloseIndex =
+                        quotes.close
+                            .map((val: number, idx: number) => (val !== null && !isNaN(val) ? idx : -1))
+                            .filter((idx: number) => idx !== -1)
+                            .pop() || 0;
 
                     setStats({
-                        openingValue: openPrices[0],
-                        closingValue: closePrices[closePrices.length - 1],
-                        highestValue: Math.max(...highPrices),
-                        lowestValue: Math.min(...lowPrices),
-                        firstDate: new Date(timestamps[0] * 1000).toLocaleDateString('fr-FR'),
-                        lastDate: new Date(timestamps[timestamps.length - 1] * 1000).toLocaleDateString('fr-FR'),
+                        openingValue: openValues[0] || 0,
+                        closingValue: closeValues[closeValues.length - 1] || 0,
+                        highestValue: highValues.length > 0 ? Math.max(...highValues) : Math.max(...closeValues),
+                        lowestValue: lowValues.length > 0 ? Math.min(...lowValues) : Math.min(...closeValues),
+                        // Utiliser les timestamps réels correspondants aux données valides
+                        firstDate: new Date(timestamps[firstOpenIndex] * 1000).toLocaleDateString('fr-FR'),
+                        lastDate: new Date(timestamps[lastCloseIndex] * 1000).toLocaleDateString('fr-FR'),
                         companyName: resultData.meta.longName || resultData.meta.shortName || symbol,
                         currency: resultData.meta.currency || 'EUR'
                     });
@@ -96,19 +119,38 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
         if (!data || !chartRef.current) return;
 
         const chart = echarts.init(chartRef.current);
-        const dates = data.timestamp.map((ts: number) => new Date(ts * 1000).toLocaleDateString('fr-FR'));
-        const openPrices = data.indicators.quote[0].open;
-        const highPrices = data.indicators.quote[0].high;
-        const lowPrices = data.indicators.quote[0].low;
-        const closePrices = data.indicators.quote[0].close;
+
+        const timestamps = data.timestamp;
+        const quotes = data.indicators.quote[0];
+
+        // Préparer les données avec les timestamps exacts et filtrer les valeurs nulles
+        const validData = timestamps
+            .map((ts: number, index: number) => {
+                const open = quotes.open[index];
+                const close = quotes.close[index];
+                const high = quotes.high ? quotes.high[index] : null;
+                const low = quotes.low ? quotes.low[index] : null;
+
+                if (open !== null && close !== null && !isNaN(open) && !isNaN(close)) {
+                    return {
+                        date: new Date(ts * 1000).toLocaleDateString('fr-FR'),
+                        timestamp: ts,
+                        open,
+                        close,
+                        high: high !== null && !isNaN(high) ? high : Math.max(open, close),
+                        low: low !== null && !isNaN(low) ? low : Math.min(open, close)
+                    };
+                }
+                return null;
+            })
+            .filter((item) => item !== null);
+
+        const validDates = validData.map((item) => item!.date);
+        const openData = validData.map((item) => item!.open);
+        const closeData = validData.map((item) => item!.close);
 
         // Préparer les données pour le graphique en chandelier
-        const candlestickData = dates.map((date, index) => [
-            openPrices[index],
-            closePrices[index],
-            lowPrices[index],
-            highPrices[index]
-        ]);
+        const candlestickData = validData.map((item) => [item!.open, item!.close, item!.low, item!.high]);
 
         let option;
 
@@ -116,31 +158,45 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
             option = {
                 title: {
                     text: `Graphique en Chandelier: ${data.meta.longName || data.meta.shortName || symbol}`,
-                    left: 'center'
+                    left: 'center',
+                    textStyle: {
+                        fontSize: 18,
+                        fontWeight: 'bold'
+                    }
                 },
                 tooltip: {
                     trigger: 'axis',
                     formatter: function (params: any) {
-                        const date = params[0].axisValue;
+                        const dataIndex = params[0].dataIndex;
+                        const item = validData[dataIndex];
                         const currency = data.meta.currency || 'EUR';
-                        const values = params[0].data;
                         return `
-                            <strong>${date}</strong><br/>
-                            Ouverture: <strong>${values[0].toFixed(2)} ${currency}</strong><br/>
-                            Clôture: <strong>${values[1].toFixed(2)} ${currency}</strong><br/>
-                            Plus bas: <strong>${values[2].toFixed(2)} ${currency}</strong><br/>
-                            Plus haut: <strong>${values[3].toFixed(2)} ${currency}</strong>
+                            <div style="padding: 8px;">
+                                <div style="font-weight: bold; margin-bottom: 4px;">${item!.date}</div>
+                                <div style="color: #1e40af;">Ouverture: ${item!.open.toFixed(2)} ${currency}</div>
+                                <div style="color: #ea580c;">Clôture: ${item!.close.toFixed(2)} ${currency}</div>
+                                <div style="color: #dc2626;">Plus bas: ${item!.low.toFixed(2)} ${currency}</div>
+                                <div style="color: #16a34a;">Plus haut: ${item!.high.toFixed(2)} ${currency}</div>
+                            </div>
                         `;
                     }
                 },
                 grid: {
-                    top: 80,
-                    bottom: 60
+                    left: '3%',
+                    right: '4%'
                 },
                 xAxis: {
                     type: 'category',
-                    data: dates,
-                    boundaryGap: false
+                    data: validDates,
+                    boundaryGap: false,
+                    axisLabel: {
+                        rotate: 45,
+                        formatter: function (value: string) {
+                            // Afficher une date sur 5 pour éviter l'encombrement
+                            const index = validDates.indexOf(value);
+                            return index % 5 === 0 ? value : '';
+                        }
+                    }
                 },
                 yAxis: {
                     type: 'value',
@@ -191,8 +247,16 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                 },
                 xAxis: {
                     type: 'category',
-                    data: dates,
-                    boundaryGap: false
+                    data: validDates,
+                    boundaryGap: false,
+                    axisLabel: {
+                        rotate: 45,
+                        formatter: function (value: string) {
+                            // Afficher une date sur 5 pour éviter l'encombrement
+                            const index = validDates.indexOf(value);
+                            return index % 5 === 0 ? value : '';
+                        }
+                    }
                 },
                 yAxis: {
                     type: 'value',
@@ -204,7 +268,7 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                     {
                         name: "Cours d'ouverture",
                         type: 'line',
-                        data: openPrices,
+                        data: openData,
                         smooth: true,
                         lineStyle: {
                             color: '#1f77b4'
@@ -214,7 +278,7 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                     {
                         name: 'Cours de clôture',
                         type: 'line',
-                        data: closePrices,
+                        data: closeData,
                         smooth: true,
                         lineStyle: {
                             color: '#ff7f0e'
