@@ -23,6 +23,11 @@ const NavigationBar = () => {
                         Sociétés CAC 40
                     </Link>
                     <Link
+                        href='/analyse-panama-papers'
+                        className='font-medium transition-colors hover:text-green-600 dark:text-gray-200 dark:hover:text-green-400'>
+                        📈 Analyse Panama Papers
+                    </Link>
+                    <Link
                         href='/export-rapport'
                         className='font-medium transition-colors hover:text-red-600 dark:text-gray-200 dark:hover:text-red-400'>
                         📊 Export PDF

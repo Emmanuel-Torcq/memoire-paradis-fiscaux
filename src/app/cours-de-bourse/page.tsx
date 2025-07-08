@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { useRef } from 'react';
 
 import { useSearchParams } from 'next/navigation';
@@ -426,195 +426,198 @@ const CoursDeBoursePage = () => {
     }
 
     return (
-        <div className='container mx-auto px-4 py-8'>
-            <div className='mb-6'>
-                <h1 className='mb-2 text-center text-3xl font-bold'>
-                    {symbol === '^FCHI' ? '📈 Indice CAC 40' : '💰 Cours de Bourse'}
-                </h1>
-                <p className='text-center text-gray-600'>
-                    Symbole: <span className='font-semibold'>{symbol}</span>
-                    {symbol === '^FCHI' && (
-                        <span className='ml-2 text-sm text-red-600'>(Indice de référence français)</span>
-                    )}
-                </p>
-
-                {/* Bouton d'export PDF */}
-                <div className='mt-4 flex justify-center gap-4'>
-                    <button
-                        onClick={handleExportPDF}
-                        disabled={isExporting || loading || !!error}
-                        className='flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 font-medium text-white shadow-md transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'>
-                        {isExporting ? (
-                            <>
-                                <Download className='h-4 w-4 animate-spin' />
-                                Export en cours...
-                            </>
-                        ) : (
-                            <>
-                                <FileText className='h-4 w-4' />
-                                Exporter en PDF
-                            </>
+        <Suspense>
+            <div className='container mx-auto px-4 py-8'>
+                <div className='mb-6'>
+                    <h1 className='mb-2 text-center text-3xl font-bold'>
+                        {symbol === '^FCHI' ? '📈 Indice CAC 40' : '💰 Cours de Bourse'}
+                    </h1>
+                    <p className='text-center text-gray-600'>
+                        Symbole: <span className='font-semibold'>{symbol}</span>
+                        {symbol === '^FCHI' && (
+                            <span className='ml-2 text-sm text-red-600'>(Indice de référence français)</span>
                         )}
-                    </button>
+                    </p>
 
-                    <button
-                        onClick={() => setShowTable(!showTable)}
-                        className='flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white shadow-md transition-colors hover:bg-blue-700'>
-                        📊 {showTable ? 'Masquer' : 'Afficher'} le tableau
-                    </button>
+                    {/* Bouton d'export PDF */}
+                    <div className='mt-4 flex justify-center gap-4'>
+                        <button
+                            onClick={handleExportPDF}
+                            disabled={isExporting || loading || !!error}
+                            className='flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 font-medium text-white shadow-md transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50'>
+                            {isExporting ? (
+                                <>
+                                    <Download className='h-4 w-4 animate-spin' />
+                                    Export en cours...
+                                </>
+                            ) : (
+                                <>
+                                    <FileText className='h-4 w-4' />
+                                    Exporter en PDF
+                                </>
+                            )}
+                        </button>
+
+                        <button
+                            onClick={() => setShowTable(!showTable)}
+                            className='flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 font-medium text-white shadow-md transition-colors hover:bg-blue-700'>
+                            📊 {showTable ? 'Masquer' : 'Afficher'} le tableau
+                        </button>
+                    </div>
+                </div>
+
+                <div className='w-full'>
+                    {/* Statistiques */}
+                    {stats && (
+                        <div className='mb-6 rounded-lg bg-gray-50 p-4 shadow-sm'>
+                            <h3 className='mb-3 text-lg font-semibold text-gray-800'>
+                                {symbol === '^FCHI'
+                                    ? `📊 Statistiques de l'indice - ${stats.companyName}`
+                                    : `Statistiques de la période - ${stats.companyName}`}
+                            </h3>
+                            <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
+                                <div className='text-center'>
+                                    <div
+                                        className={`text-2xl font-bold ${symbol === '^FCHI' ? 'text-red-600' : 'text-blue-600'}`}>
+                                        {stats.openingValue.toFixed(symbol === '^FCHI' ? 0 : 2)} {stats.currency}
+                                    </div>
+                                    <div className='text-sm text-gray-600'>
+                                        {symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}
+                                        <br />({stats.firstDate})
+                                    </div>
+                                </div>
+                                <div className='text-center'>
+                                    <div
+                                        className={`text-2xl font-bold ${symbol === '^FCHI' ? 'text-red-800' : 'text-orange-600'}`}>
+                                        {stats.closingValue.toFixed(symbol === '^FCHI' ? 0 : 2)} {stats.currency}
+                                    </div>
+                                    <div className='text-sm text-gray-600'>
+                                        {symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}
+                                        <br />({stats.lastDate})
+                                    </div>
+                                </div>
+                                <div className='text-center'>
+                                    <div className='text-2xl font-bold text-green-600'>
+                                        {(
+                                            ((stats.closingValue - stats.openingValue) / stats.openingValue) *
+                                            100
+                                        ).toFixed(2)}
+                                        %
+                                    </div>
+                                    <div className='text-sm text-gray-600'>Variation totale</div>
+                                </div>
+                                <div className='text-center'>
+                                    <div className='text-2xl font-bold text-purple-600'>
+                                        {(stats.closingValue - stats.openingValue).toFixed(symbol === '^FCHI' ? 0 : 2)}{' '}
+                                        {stats.currency}
+                                    </div>
+                                    <div className='text-sm text-gray-600'>
+                                        {symbol === '^FCHI' ? 'Différence (points)' : 'Différence absolue'}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Graphique */}
+                    <div ref={chartRef} style={{ width: '100%', height: '500px' }} />
+
+                    {/* Tableau des données */}
+                    {showTable && tableData.length > 0 && (
+                        <div className='mt-8'>
+                            <div className='mb-4 flex items-center justify-between'>
+                                <h3 className='text-lg font-semibold text-gray-800'>
+                                    📊 Données détaillées ({tableData.length} points)
+                                </h3>
+                                <div className='text-sm text-gray-600'>Cliquez sur les en-têtes pour trier</div>
+                            </div>
+
+                            <div className='overflow-x-auto rounded-lg border border-gray-200 shadow-sm'>
+                                <table className='min-w-full bg-white'>
+                                    <thead className='border-b border-gray-200 bg-gray-50'>
+                                        <tr>
+                                            <SortableHeader column='dateForSort'>Date</SortableHeader>
+                                            <SortableHeader column='open'>
+                                                {symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}
+                                            </SortableHeader>
+                                            <SortableHeader column='close'>
+                                                {symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}
+                                            </SortableHeader>
+                                            <SortableHeader column='variation'>
+                                                {symbol === '^FCHI' ? 'Variation (points)' : 'Variation'}
+                                            </SortableHeader>
+                                            <SortableHeader column='variationPercent'>Variation %</SortableHeader>
+                                        </tr>
+                                    </thead>
+                                    <tbody className='divide-y divide-gray-200'>
+                                        {sortedTableData.map((row, index) => {
+                                            const precision = symbol === '^FCHI' ? 0 : 2;
+                                            const isPositive = row.variation >= 0;
+
+                                            return (
+                                                <tr key={index} className='transition-colors hover:bg-gray-50'>
+                                                    <td className='px-4 py-3 text-sm font-medium text-gray-900'>
+                                                        {row.date}
+                                                    </td>
+                                                    <td className='px-4 py-3 text-sm text-gray-700'>
+                                                        {row.open.toFixed(precision)} {stats?.currency}
+                                                    </td>
+                                                    <td className='px-4 py-3 text-sm text-gray-700'>
+                                                        {row.close.toFixed(precision)} {stats?.currency}
+                                                    </td>
+                                                    <td
+                                                        className={`px-4 py-3 text-sm font-medium ${
+                                                            isPositive ? 'text-green-600' : 'text-red-600'
+                                                        }`}>
+                                                        {isPositive ? '+' : ''}
+                                                        {row.variation.toFixed(precision)} {stats?.currency}
+                                                    </td>
+                                                    <td
+                                                        className={`px-4 py-3 text-sm font-medium ${
+                                                            isPositive ? 'text-green-600' : 'text-red-600'
+                                                        }`}>
+                                                        {isPositive ? '+' : ''}
+                                                        {row.variationPercent.toFixed(2)}%
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            {/* Résumé du tableau */}
+                            <div className='mt-4 grid grid-cols-2 gap-4 rounded-lg bg-gray-50 p-4 md:grid-cols-4'>
+                                <div className='text-center'>
+                                    <div className='text-lg font-semibold text-blue-600'>
+                                        {tableData.filter((row) => row.variation > 0).length}
+                                    </div>
+                                    <div className='text-xs text-gray-600'>Jours positifs</div>
+                                </div>
+                                <div className='text-center'>
+                                    <div className='text-lg font-semibold text-red-600'>
+                                        {tableData.filter((row) => row.variation < 0).length}
+                                    </div>
+                                    <div className='text-xs text-gray-600'>Jours négatifs</div>
+                                </div>
+                                <div className='text-center'>
+                                    <div className='text-lg font-semibold text-green-600'>
+                                        {Math.max(...tableData.map((row) => row.variationPercent)).toFixed(2)}%
+                                    </div>
+                                    <div className='text-xs text-gray-600'>Plus forte hausse</div>
+                                </div>
+                                <div className='text-center'>
+                                    <div className='text-lg font-semibold text-red-600'>
+                                        {Math.min(...tableData.map((row) => row.variationPercent)).toFixed(2)}%
+                                    </div>
+                                    <div className='text-xs text-gray-600'>Plus forte baisse</div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
                 </div>
             </div>
-
-            <div className='w-full'>
-                {/* Statistiques */}
-                {stats && (
-                    <div className='mb-6 rounded-lg bg-gray-50 p-4 shadow-sm'>
-                        <h3 className='mb-3 text-lg font-semibold text-gray-800'>
-                            {symbol === '^FCHI'
-                                ? `📊 Statistiques de l'indice - ${stats.companyName}`
-                                : `Statistiques de la période - ${stats.companyName}`}
-                        </h3>
-                        <div className='grid grid-cols-2 gap-4 md:grid-cols-4'>
-                            <div className='text-center'>
-                                <div
-                                    className={`text-2xl font-bold ${symbol === '^FCHI' ? 'text-red-600' : 'text-blue-600'}`}>
-                                    {stats.openingValue.toFixed(symbol === '^FCHI' ? 0 : 2)} {stats.currency}
-                                </div>
-                                <div className='text-sm text-gray-600'>
-                                    {symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}
-                                    <br />({stats.firstDate})
-                                </div>
-                            </div>
-                            <div className='text-center'>
-                                <div
-                                    className={`text-2xl font-bold ${symbol === '^FCHI' ? 'text-red-800' : 'text-orange-600'}`}>
-                                    {stats.closingValue.toFixed(symbol === '^FCHI' ? 0 : 2)} {stats.currency}
-                                </div>
-                                <div className='text-sm text-gray-600'>
-                                    {symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}
-                                    <br />({stats.lastDate})
-                                </div>
-                            </div>
-                            <div className='text-center'>
-                                <div className='text-2xl font-bold text-green-600'>
-                                    {(((stats.closingValue - stats.openingValue) / stats.openingValue) * 100).toFixed(
-                                        2
-                                    )}
-                                    %
-                                </div>
-                                <div className='text-sm text-gray-600'>Variation totale</div>
-                            </div>
-                            <div className='text-center'>
-                                <div className='text-2xl font-bold text-purple-600'>
-                                    {(stats.closingValue - stats.openingValue).toFixed(symbol === '^FCHI' ? 0 : 2)}{' '}
-                                    {stats.currency}
-                                </div>
-                                <div className='text-sm text-gray-600'>
-                                    {symbol === '^FCHI' ? 'Différence (points)' : 'Différence absolue'}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* Graphique */}
-                <div ref={chartRef} style={{ width: '100%', height: '500px' }} />
-
-                {/* Tableau des données */}
-                {showTable && tableData.length > 0 && (
-                    <div className='mt-8'>
-                        <div className='mb-4 flex items-center justify-between'>
-                            <h3 className='text-lg font-semibold text-gray-800'>
-                                📊 Données détaillées ({tableData.length} points)
-                            </h3>
-                            <div className='text-sm text-gray-600'>Cliquez sur les en-têtes pour trier</div>
-                        </div>
-
-                        <div className='overflow-x-auto rounded-lg border border-gray-200 shadow-sm'>
-                            <table className='min-w-full bg-white'>
-                                <thead className='border-b border-gray-200 bg-gray-50'>
-                                    <tr>
-                                        <SortableHeader column='dateForSort'>Date</SortableHeader>
-                                        <SortableHeader column='open'>
-                                            {symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}
-                                        </SortableHeader>
-                                        <SortableHeader column='close'>
-                                            {symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}
-                                        </SortableHeader>
-                                        <SortableHeader column='variation'>
-                                            {symbol === '^FCHI' ? 'Variation (points)' : 'Variation'}
-                                        </SortableHeader>
-                                        <SortableHeader column='variationPercent'>Variation %</SortableHeader>
-                                    </tr>
-                                </thead>
-                                <tbody className='divide-y divide-gray-200'>
-                                    {sortedTableData.map((row, index) => {
-                                        const precision = symbol === '^FCHI' ? 0 : 2;
-                                        const isPositive = row.variation >= 0;
-
-                                        return (
-                                            <tr key={index} className='transition-colors hover:bg-gray-50'>
-                                                <td className='px-4 py-3 text-sm font-medium text-gray-900'>
-                                                    {row.date}
-                                                </td>
-                                                <td className='px-4 py-3 text-sm text-gray-700'>
-                                                    {row.open.toFixed(precision)} {stats?.currency}
-                                                </td>
-                                                <td className='px-4 py-3 text-sm text-gray-700'>
-                                                    {row.close.toFixed(precision)} {stats?.currency}
-                                                </td>
-                                                <td
-                                                    className={`px-4 py-3 text-sm font-medium ${
-                                                        isPositive ? 'text-green-600' : 'text-red-600'
-                                                    }`}>
-                                                    {isPositive ? '+' : ''}
-                                                    {row.variation.toFixed(precision)} {stats?.currency}
-                                                </td>
-                                                <td
-                                                    className={`px-4 py-3 text-sm font-medium ${
-                                                        isPositive ? 'text-green-600' : 'text-red-600'
-                                                    }`}>
-                                                    {isPositive ? '+' : ''}
-                                                    {row.variationPercent.toFixed(2)}%
-                                                </td>
-                                            </tr>
-                                        );
-                                    })}
-                                </tbody>
-                            </table>
-                        </div>
-
-                        {/* Résumé du tableau */}
-                        <div className='mt-4 grid grid-cols-2 gap-4 rounded-lg bg-gray-50 p-4 md:grid-cols-4'>
-                            <div className='text-center'>
-                                <div className='text-lg font-semibold text-blue-600'>
-                                    {tableData.filter((row) => row.variation > 0).length}
-                                </div>
-                                <div className='text-xs text-gray-600'>Jours positifs</div>
-                            </div>
-                            <div className='text-center'>
-                                <div className='text-lg font-semibold text-red-600'>
-                                    {tableData.filter((row) => row.variation < 0).length}
-                                </div>
-                                <div className='text-xs text-gray-600'>Jours négatifs</div>
-                            </div>
-                            <div className='text-center'>
-                                <div className='text-lg font-semibold text-green-600'>
-                                    {Math.max(...tableData.map((row) => row.variationPercent)).toFixed(2)}%
-                                </div>
-                                <div className='text-xs text-gray-600'>Plus forte hausse</div>
-                            </div>
-                            <div className='text-center'>
-                                <div className='text-lg font-semibold text-red-600'>
-                                    {Math.min(...tableData.map((row) => row.variationPercent)).toFixed(2)}%
-                                </div>
-                                <div className='text-xs text-gray-600'>Plus forte baisse</div>
-                            </div>
-                        </div>
-                    </div>
-                )}
-            </div>
-        </div>
+        </Suspense>
     );
 };
 
