@@ -1,82 +1,248 @@
 [
   {
     "nom": "Indice CAC 40",
-    "symbole": "^FCHI"
+    "symbole": "^FCHI",
+    "panamaImpact": false,
+    "type": "indice"
   },
   {
     "nom": "ACCOR",
-    "symbole": "AC.PA"
+    "symbole": "AC.PA",
+    "panamaImpact": false,
+    "secteur": "Services aux consommateurs"
+  },
+  {
+    "nom": "AIR LIQUIDE",
+    "symbole": "AI.PA",
+    "panamaImpact": false,
+    "secteur": "Matériaux de base"
+  },
+  {
+    "nom": "AIRBUS",
+    "symbole": "AIR.PA",
+    "panamaImpact": false,
+    "secteur": "Industrie"
+  },
+  {
+    "nom": "ARCELORMITTAL",
+    "symbole": "MT.PA",
+    "panamaImpact": false,
+    "secteur": "Matériaux de base"
   },
   {
     "nom": "AXA",
-    "symbole": "CS.PA"
+    "symbole": "CS.PA",
+    "panamaImpact": false,
+    "secteur": "Services financiers"
   },
   {
     "nom": "BNP PARIBAS",
-    "symbole": "BNP.PA"
+    "symbole": "BNP.PA",
+    "panamaImpact": true,
+    "secteur": "Services financiers"
+  },
+  {
+    "nom": "BOUYGUES",
+    "symbole": "EN.PA",
+    "panamaImpact": false,
+    "secteur": "Industrie"
   },
   {
     "nom": "BUREAU VERITAS",
-    "symbole": "BVI.PA"
+    "symbole": "BVI.PA",
+    "panamaImpact": false,
+    "secteur": "Services aux consommateurs"
+  },
+  {
+    "nom": "CAPGEMINI",
+    "symbole": "CAP.PA",
+    "panamaImpact": false,
+    "secteur": "Technologie"
   },
   {
     "nom": "CARREFOUR",
-    "symbole": "CA.PA"
+    "symbole": "CA.PA",
+    "panamaImpact": false,
+    "secteur": "Biens de consommation"
   },
   {
     "nom": "CREDIT AGRICOLE",
-    "symbole": "ACA.PA"
+    "symbole": "ACA.PA",
+    "panamaImpact": true,
+    "secteur": "Services financiers"
   },
   {
-    "nom": "DASSAULT SYSTEME",
-    "symbole": "DSY.PA"
+    "nom": "DANONE",
+    "symbole": "BN.PA",
+    "panamaImpact": false,
+    "secteur": "Biens de consommation"
+  },
+  {
+    "nom": "DASSAULT SYSTEMES",
+    "symbole": "DSY.PA",
+    "panamaImpact": false,
+    "secteur": "Technologie"
+  },
+  {
+    "nom": "ENGIE",
+    "symbole": "ENGI.PA",
+    "panamaImpact": false,
+    "secteur": "Services publics"
+  },
+  {
+    "nom": "ESSILORLUXOTTICA",
+    "symbole": "EL.PA",
+    "panamaImpact": false,
+    "secteur": "Biens de consommation"
+  },
+  {
+    "nom": "EUROFINS SCIENTIFIC",
+    "symbole": "ERF.PA",
+    "panamaImpact": false,
+    "secteur": "Santé"
   },
   {
     "nom": "HERMES",
-    "symbole": "RMS.PA"
+    "symbole": "RMS.PA",
+    "panamaImpact": false,
+    "secteur": "Biens de consommation"
+  },
+  {
+    "nom": "KERING",
+    "symbole": "KER.PA",
+    "panamaImpact": false,
+    "secteur": "Biens de consommation"
+  },
+  {
+    "nom": "L'OREAL",
+    "symbole": "OR.PA",
+    "panamaImpact": false,
+    "secteur": "Biens de consommation"
   },
   {
     "nom": "LEGRAND",
-    "symbole": "LR.PA"
+    "symbole": "LR.PA",
+    "panamaImpact": false,
+    "secteur": "Industrie"
+  },
+  {
+    "nom": "LVMH",
+    "symbole": "MC.PA",
+    "panamaImpact": false,
+    "secteur": "Biens de consommation"
   },
   {
     "nom": "MICHELIN",
-    "symbole": "ML.PA"
+    "symbole": "ML.PA",
+    "panamaImpact": false,
+    "secteur": "Biens de consommation"
   },
   {
     "nom": "ORANGE",
-    "symbole": "ORA.PA"
+    "symbole": "ORA.PA",
+    "panamaImpact": false,
+    "secteur": "Télécommunications"
   },
   {
     "nom": "PERNOD RICARD",
-    "symbole": "RI.PA"
+    "symbole": "RI.PA",
+    "panamaImpact": false,
+    "secteur": "Biens de consommation"
+  },
+  {
+    "nom": "PUBLICIS GROUPE",
+    "symbole": "PUB.PA",
+    "panamaImpact": false,
+    "secteur": "Services aux consommateurs"
+  },
+  {
+    "nom": "RENAULT",
+    "symbole": "RNO.PA",
+    "panamaImpact": false,
+    "secteur": "Biens de consommation"
   },
   {
     "nom": "SAFRAN",
-    "symbole": "SAF.PA"
+    "symbole": "SAF.PA",
+    "panamaImpact": false,
+    "secteur": "Industrie"
   },
   {
     "nom": "SAINT GOBAIN",
-    "symbole": "SGO.PA"
+    "symbole": "SGO.PA",
+    "panamaImpact": true,
+    "secteur": "Matériaux de base"
+  },
+  {
+    "nom": "SANOFI",
+    "symbole": "SAN.PA",
+    "panamaImpact": false,
+    "secteur": "Santé"
   },
   {
     "nom": "SCHNEIDER ELECTRIC",
-    "symbole": "SU.PA"
+    "symbole": "SU.PA",
+    "panamaImpact": true,
+    "secteur": "Industrie"
   },
   {
     "nom": "SOCIETE GENERALE",
-    "symbole": "GLE.PA"
+    "symbole": "GLE.PA",
+    "panamaImpact": true,
+    "secteur": "Services financiers"
+  },
+  {
+    "nom": "STELLANTIS",
+    "symbole": "STLA.PA",
+    "panamaImpact": false,
+    "secteur": "Biens de consommation"
+  },
+  {
+    "nom": "STMICROELECTRONICS",
+    "symbole": "STM.PA",
+    "panamaImpact": false,
+    "secteur": "Technologie"
+  },
+  {
+    "nom": "TELEPERFORMANCE",
+    "symbole": "TEP.PA",
+    "panamaImpact": false,
+    "secteur": "Services aux consommateurs"
   },
   {
     "nom": "THALES",
-    "symbole": "HO.PA"
+    "symbole": "HO.PA",
+    "panamaImpact": false,
+    "secteur": "Industrie"
   },
   {
-    "nom": "WESTFIELD",
-    "symbole": "URW.PA"
+    "nom": "TOTALENERGIES",
+    "symbole": "TTE.PA",
+    "panamaImpact": true,
+    "secteur": "Énergie"
+  },
+  {
+    "nom": "UNIBAIL-RODAMCO-WESTFIELD",
+    "symbole": "URW.PA",
+    "panamaImpact": false,
+    "secteur": "Immobilier"
+  },
+  {
+    "nom": "VEOLIA",
+    "symbole": "VIE.PA",
+    "panamaImpact": false,
+    "secteur": "Services publics"
   },
   {
     "nom": "VINCI",
-    "symbole": "DG.PA"
+    "symbole": "DG.PA",
+    "panamaImpact": false,
+    "secteur": "Industrie"
+  },
+  {
+    "nom": "VIVENDI",
+    "symbole": "VIV.PA",
+    "panamaImpact": false,
+    "secteur": "Services aux consommateurs"
   }
 ]

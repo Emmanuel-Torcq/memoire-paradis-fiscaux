@@ -8,23 +8,43 @@ import * as echarts from 'echarts';
 import { FileSpreadsheet } from 'lucide-react';
 import * as XLSX from 'xlsx';
 
-// Entreprises exposées aux Panama Papers (basé sur les vrais données du scandale)
-const EXPOSED_COMPANIES = [
-    { symbol: 'BNP.PA', name: 'BNP Paribas' },
-    { symbol: 'SU.PA', name: 'Schneider Electric' },
-    { symbol: 'SGO.PA', name: 'Saint-Gobain' },
-    { symbol: 'CA.PA', name: 'Crédit Agricole' },
-    { symbol: 'GLE.PA', name: 'Société Générale' }
-];
+// Interface pour les données des sociétés
+interface Societe {
+    nom: string;
+    symbole: string;
+    panamaImpact: boolean;
+    secteur?: string;
+    type?: string;
+}
 
-// Entreprises non exposées (groupe de contrôle)
-const NON_EXPOSED_COMPANIES = [
-    { symbol: 'LR.PA', name: 'Legrand' },
-    { symbol: 'HO.PA', name: 'Thales' },
-    { symbol: 'DSY.PA', name: 'Dassault Systèmes' },
-    { symbol: 'ACA.PA', name: 'Crédit Agricole (Contrôle)' },
-    { symbol: 'ORA.PA', name: 'Orange' }
-];
+// Chargement des données depuis le fichier JSON
+const loadSocietesData = async (): Promise<Societe[]> => {
+    try {
+        const response = await fetch('/societes.json');
+        if (!response.ok) throw new Error('Failed to load societes data');
+        return await response.json();
+    } catch (error) {
+        console.error('Error loading societes data:', error);
+        return [];
+    }
+};
+
+// Fonction pour extraire les entreprises par catégorie
+const getSocietesParCategorie = (societes: Societe[]) => {
+    const exposedCompanies = societes
+        .filter((s) => s.panamaImpact && s.type !== 'indice')
+        .map((s) => ({ symbol: s.symbole, name: s.nom, secteur: s.secteur }));
+
+    const nonExposedCompanies = societes
+        .filter((s) => !s.panamaImpact && s.type !== 'indice')
+        .map((s) => ({ symbol: s.symbole, name: s.nom, secteur: s.secteur }));
+
+    return { exposedCompanies, nonExposedCompanies };
+};
+
+// Variables globales pour les listes de sociétés (seront mises à jour de manière asynchrone)
+let EXPOSED_COMPANIES: { symbol: string; name: string; secteur?: string }[] = [];
+let NON_EXPOSED_COMPANIES: { symbol: string; name: string; secteur?: string }[] = [];
 
 // Date du scandale Panama Papers
 const PANAMA_PAPERS_DATE = '2016-04-03';
@@ -65,12 +85,44 @@ export default function AnalysePanamaPagersPage() {
         ]
     );
 
-    const [exposedCompanies, setExposedCompanies] = useState<string[]>(['BNP.PA', 'SU.PA']);
-    const [nonExposedCompanies, setNonExposedCompanies] = useState<string[]>(['LR.PA', 'HO.PA']);
+    // États pour les listes de sociétés
+    const [societes, setSocietes] = useState<Societe[]>([]);
+    const [exposedCompaniesList, setExposedCompaniesList] = useState<
+        { symbol: string; name: string; secteur?: string }[]
+    >([]);
+    const [nonExposedCompaniesList, setNonExposedCompaniesList] = useState<
+        { symbol: string; name: string; secteur?: string }[]
+    >([]);
+    const [exposedCompanies, setExposedCompanies] = useState<string[]>([]);
+    const [nonExposedCompanies, setNonExposedCompanies] = useState<string[]>([]);
     const [benchmark, setBenchmark] = useState<string>('^FCHI');
     const [timeWindow, setTimeWindow] = useState<string>('6months');
     const [stockData, setStockData] = useState<{ [key: string]: StockData }>({});
     const [loading, setLoading] = useState(false);
+
+    // Chargement initial des données des sociétés
+    useEffect(() => {
+        const initializeSocietes = async () => {
+            const societesData = await loadSocietesData();
+            setSocietes(societesData);
+
+            const { exposedCompanies, nonExposedCompanies } = getSocietesParCategorie(societesData);
+
+            // Mise à jour des listes dans les états
+            setExposedCompaniesList(exposedCompanies);
+            setNonExposedCompaniesList(nonExposedCompanies);
+
+            // Mise à jour des variables globales (pour compatibilité avec getCompanyName)
+            EXPOSED_COMPANIES = exposedCompanies;
+            NON_EXPOSED_COMPANIES = nonExposedCompanies;
+
+            // Sélection par défaut des premières sociétés de chaque catégorie
+            setExposedCompanies(exposedCompanies.slice(0, 3).map((c) => c.symbol));
+            setNonExposedCompanies(nonExposedCompanies.slice(0, 3).map((c) => c.symbol));
+        };
+
+        initializeSocietes();
+    }, []);
 
     // Refs pour les graphiques
     const timelineChartRef = useRef<HTMLDivElement>(null);
@@ -878,49 +930,69 @@ export default function AnalysePanamaPagersPage() {
                 <div className='grid grid-cols-1 gap-6 md:grid-cols-3'>
                     {/* Entreprises exposées */}
                     <div>
-                        <h3 className='mb-3 font-semibold text-red-600'>Entreprises exposées</h3>
-                        <div className='space-y-2'>
-                            {EXPOSED_COMPANIES.map((company) => (
-                                <div key={company.symbol} className='flex items-center space-x-2'>
-                                    <input
-                                        type='checkbox'
-                                        id={`exposed-${company.symbol}`}
-                                        checked={exposedCompanies.includes(company.symbol)}
-                                        onChange={(e) => handleExposedCompanyChange(company.symbol, e.target.checked)}
-                                        className='h-4 w-4 rounded border-gray-300 text-red-600'
-                                    />
-                                    <label
-                                        htmlFor={`exposed-${company.symbol}`}
-                                        className='cursor-pointer text-sm leading-none font-medium'>
-                                        {company.name} ({company.symbol})
-                                    </label>
+                        <h3 className='mb-3 font-semibold text-red-600'>Entreprises exposées aux Panama Papers</h3>
+                        <div className='max-h-48 space-y-2 overflow-y-auto'>
+                            {exposedCompaniesList.length === 0 ? (
+                                <div className='py-4 text-center text-gray-500'>
+                                    <div className='animate-pulse'>Chargement des sociétés...</div>
                                 </div>
-                            ))}
+                            ) : (
+                                exposedCompaniesList.map((company) => (
+                                    <div key={company.symbol} className='flex items-center space-x-2'>
+                                        <input
+                                            type='checkbox'
+                                            id={`exposed-${company.symbol}`}
+                                            checked={exposedCompanies.includes(company.symbol)}
+                                            onChange={(e) =>
+                                                handleExposedCompanyChange(company.symbol, e.target.checked)
+                                            }
+                                            className='h-4 w-4 rounded border-gray-300 text-red-600'
+                                        />
+                                        <label
+                                            htmlFor={`exposed-${company.symbol}`}
+                                            className='cursor-pointer text-sm leading-none font-medium'>
+                                            {company.name}
+                                            <span className='block text-xs text-gray-500'>
+                                                {company.symbol} - {company.secteur}
+                                            </span>
+                                        </label>
+                                    </div>
+                                ))
+                            )}
                         </div>
                     </div>
 
                     {/* Entreprises non exposées */}
                     <div>
-                        <h3 className='mb-3 font-semibold text-green-600'>Entreprises de contrôle</h3>
-                        <div className='space-y-2'>
-                            {NON_EXPOSED_COMPANIES.map((company) => (
-                                <div key={company.symbol} className='flex items-center space-x-2'>
-                                    <input
-                                        type='checkbox'
-                                        id={`control-${company.symbol}`}
-                                        checked={nonExposedCompanies.includes(company.symbol)}
-                                        onChange={(e) =>
-                                            handleNonExposedCompanyChange(company.symbol, e.target.checked)
-                                        }
-                                        className='h-4 w-4 rounded border-gray-300 text-green-600'
-                                    />
-                                    <label
-                                        htmlFor={`control-${company.symbol}`}
-                                        className='cursor-pointer text-sm leading-none font-medium'>
-                                        {company.name} ({company.symbol})
-                                    </label>
+                        <h3 className='mb-3 font-semibold text-green-600'>Entreprises de contrôle (non exposées)</h3>
+                        <div className='max-h-48 space-y-2 overflow-y-auto'>
+                            {nonExposedCompaniesList.length === 0 ? (
+                                <div className='py-4 text-center text-gray-500'>
+                                    <div className='animate-pulse'>Chargement des sociétés...</div>
                                 </div>
-                            ))}
+                            ) : (
+                                nonExposedCompaniesList.map((company) => (
+                                    <div key={company.symbol} className='flex items-center space-x-2'>
+                                        <input
+                                            type='checkbox'
+                                            id={`control-${company.symbol}`}
+                                            checked={nonExposedCompanies.includes(company.symbol)}
+                                            onChange={(e) =>
+                                                handleNonExposedCompanyChange(company.symbol, e.target.checked)
+                                            }
+                                            className='h-4 w-4 rounded border-gray-300 text-green-600'
+                                        />
+                                        <label
+                                            htmlFor={`control-${company.symbol}`}
+                                            className='cursor-pointer text-sm leading-none font-medium'>
+                                            {company.name}
+                                            <span className='block text-xs text-gray-500'>
+                                                {company.symbol} - {company.secteur}
+                                            </span>
+                                        </label>
+                                    </div>
+                                ))
+                            )}
                         </div>
                     </div>
 
