@@ -79,7 +79,7 @@ importers:
         specifier: ^7.37.5
         version: 7.37.5(eslint@9.30.1(jiti@2.4.2))
       eslint-plugin-tailwindcss:
-        specifier: ^3.18.0
+        specifier: ^3.3.5
         version: 3.18.0(tailwindcss@4.1.11)
       globals:
         specifier: ^16.2.0
