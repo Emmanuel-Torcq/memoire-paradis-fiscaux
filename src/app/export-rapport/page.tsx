@@ -38,7 +38,7 @@ export default function ReportExportPage() {
             'rapport boursier',
             'documentation financière',
             'présentation investisseurs',
-            'rapport d\'analyse',
+            "rapport d'analyse",
             'export données',
             'compilation graphiques',
             'rapport CAC 40',

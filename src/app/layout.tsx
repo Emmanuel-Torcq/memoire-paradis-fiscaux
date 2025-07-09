@@ -23,7 +23,8 @@ const geistMono = localFont({
 export const metadata: Metadata = {
     metadataBase: new URL('https://memoire-paradis-fiscaux.vercel.app'),
     title: 'Mémoire Paradis Fiscaux | Analyse Impact Panama Papers',
-    description: "Mémoire de fin d'études HEI analysant l'impact des paradis fiscaux et du scandale Panama Papers sur les marchés financiers français. Données historiques, analyses comparatives et outils d'export inclus.",
+    description:
+        "Mémoire de fin d'études HEI analysant l'impact des paradis fiscaux et du scandale Panama Papers sur les marchés financiers français. Données historiques, analyses comparatives et outils d'export inclus.",
     keywords: [
         'paradis fiscaux',
         'Panama Papers',
@@ -53,7 +54,7 @@ export const metadata: Metadata = {
                 url: '/images/money.png',
                 width: 1200,
                 height: 630,
-                alt: 'Analyse financière - Mémoire Paradis Fiscaux',
+                alt: 'Analyse financière - Mémoire Paradis Fiscaux'
             }
         ]
     },
@@ -70,8 +71,8 @@ export const metadata: Metadata = {
             index: true,
             follow: true,
             'max-image-preview': 'large',
-            'max-snippet': -1,
-        },
+            'max-snippet': -1
+        }
     },
     category: 'Education'
 };

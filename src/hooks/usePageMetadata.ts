@@ -8,7 +8,7 @@ export const usePageMetadata = (title: string, description: string, keywords: st
     useEffect(() => {
         // Mettre à jour le titre
         document.title = title;
-        
+
         // Fonction pour mettre à jour ou créer une meta tag
         const updateMetaTag = (name: string, content: string, property?: string) => {
             let metaTag = document.querySelector(`meta[${property ? 'property' : 'name'}="${property || name}"]`);
@@ -28,10 +28,10 @@ export const usePageMetadata = (title: string, description: string, keywords: st
         updateMetaTag('description', description);
         updateMetaTag('keywords', keywords.join(', '));
         updateMetaTag('author', 'Étudiant HEI - Emmanuel Torcq - 5ème année');
-        
+
         // URL de l'image pour les métadonnées sociales
         const imageUrl = `${window.location.origin}/images/money.png`;
-        
+
         // Open Graph
         updateMetaTag('', title, 'og:title');
         updateMetaTag('', description, 'og:description');
@@ -41,14 +41,14 @@ export const usePageMetadata = (title: string, description: string, keywords: st
         updateMetaTag('', imageUrl, 'og:image');
         updateMetaTag('', 'Image représentant l\'analyse financière et les paradis fiscaux', 'og:image:alt');
         updateMetaTag('', window.location.href, 'og:url');
-        
+
         // Twitter Card
         updateMetaTag('twitter:card', 'summary_large_image');
         updateMetaTag('twitter:title', title);
         updateMetaTag('twitter:description', description);
         updateMetaTag('twitter:image', imageUrl);
         updateMetaTag('twitter:image:alt', 'Analyse financière - Mémoire Paradis Fiscaux');
-        
+
         // Robots
         updateMetaTag('robots', 'index, follow');
         updateMetaTag('googlebot', 'index, follow, max-image-preview:large, max-snippet:-1');

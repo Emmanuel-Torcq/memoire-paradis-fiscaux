@@ -41,7 +41,7 @@ export default function AnalysePanamaPagersPage() {
     // Métadonnées de la page
     usePageMetadata(
         'Analyse Panama Papers - Impact Boursier | Mémoire Paradis Fiscaux',
-        'Analyse comparative détaillée de l\'impact du scandale des Panama Papers (avril 2016) sur les cours de bourse des entreprises françaises exposées vs non exposées. Étude quantitative avec données historiques, graphiques interactifs et export Excel.',
+        "Analyse comparative détaillée de l'impact du scandale des Panama Papers (avril 2016) sur les cours de bourse des entreprises françaises exposées vs non exposées. Étude quantitative avec données historiques, graphiques interactifs et export Excel.",
         [
             'Panama Papers',
             'scandales financiers',
