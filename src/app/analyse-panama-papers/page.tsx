@@ -3,8 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import * as echarts from 'echarts';
-import * as XLSX from 'xlsx';
 import { FileSpreadsheet } from 'lucide-react';
+import * as XLSX from 'xlsx';
 
 // Entreprises exposées aux Panama Papers (basé sur les vrais données du scandale)
 const EXPOSED_COMPANIES = [
@@ -669,6 +669,161 @@ export default function AnalysePanamaPagersPage() {
         };
     };
 
+    // Fonction pour exporter en Excel
+    const handleExportExcel = () => {
+        if (Object.keys(stockData).length === 0) {
+            alert('Aucune donnée à exporter');
+            return;
+        }
+
+        try {
+            const impactStats = calculateImpactStats();
+            const { startDate, endDate, panamaDate } = getTimeWindow();
+
+            // Feuille 1: Résumé de l'analyse
+            const summaryData = [
+                { Paramètre: 'Date du scandale Panama Papers', Valeur: PANAMA_PAPERS_DATE },
+                { Paramètre: "Période d'analyse", Valeur: timeWindow },
+                { Paramètre: 'Date de début', Valeur: startDate.toLocaleDateString('fr-FR') },
+                { Paramètre: 'Date de fin', Valeur: endDate.toLocaleDateString('fr-FR') },
+                { Paramètre: 'Benchmark', Valeur: benchmark },
+                {},
+                { Paramètre: 'Entreprises exposées analysées', Valeur: exposedCompanies.join(', ') },
+                { Paramètre: 'Entreprises de contrôle analysées', Valeur: nonExposedCompanies.join(', ') },
+                {},
+                ...(impactStats
+                    ? [
+                          {
+                              Paramètre: 'Impact moyen entreprises exposées',
+                              Valeur: `${impactStats.exposedImpact.toFixed(2)}%`
+                          },
+                          {
+                              Paramètre: 'Impact moyen entreprises de contrôle',
+                              Valeur: `${impactStats.nonExposedImpact.toFixed(2)}%`
+                          },
+                          {
+                              Paramètre: 'Différence (Exposées - Contrôle)',
+                              Valeur: `${impactStats.difference.toFixed(2)}%`
+                          },
+                          {
+                              Paramètre: 'Interprétation',
+                              Valeur:
+                                  impactStats.difference < 0
+                                      ? 'Les entreprises exposées ont été plus impactées'
+                                      : 'Les entreprises exposées ont été moins impactées'
+                          }
+                      ]
+                    : [])
+            ];
+
+            // Feuille 2: Données détaillées par entreprise
+            const detailedData: any[] = [];
+
+            [...exposedCompanies, ...nonExposedCompanies].forEach((symbol) => {
+                if (stockData[symbol]) {
+                    const data = filterDataByTimeWindow(stockData[symbol]);
+                    const companyName = getCompanyName(symbol);
+                    const isExposed = exposedCompanies.includes(symbol);
+
+                    data.timestamp.forEach((ts, index) => {
+                        const date = new Date(ts * 1000).toLocaleDateString('fr-FR');
+                        const price = data.close[index];
+                        const volume = data.volume[index] || 0;
+
+                        // Calculer les variations par rapport au jour précédent
+                        const previousPrice = index > 0 ? data.close[index - 1] : null;
+                        const dailyVariation = previousPrice ? ((price - previousPrice) / previousPrice) * 100 : 0;
+
+                        detailedData.push({
+                            Date: date,
+                            Entreprise: companyName,
+                            Symbole: symbol,
+                            Type: isExposed ? 'Exposée' : 'Contrôle',
+                            'Prix de clôture': price ? price.toFixed(2) : 'N/A',
+                            Volume: volume,
+                            'Variation quotidienne (%)': previousPrice ? dailyVariation.toFixed(2) : 'N/A',
+                            'Jours depuis Panama Papers': Math.floor(
+                                (ts - new Date(PANAMA_PAPERS_DATE).getTime() / 1000) / (24 * 3600)
+                            )
+                        });
+                    });
+                }
+            });
+
+            // Feuille 3: Analyse comparative autour du scandale
+            const impactAnalysisData: any[] = [];
+            const panamaTimestamp = new Date(PANAMA_PAPERS_DATE).getTime() / 1000;
+
+            [...exposedCompanies, ...nonExposedCompanies].forEach((symbol) => {
+                if (stockData[symbol]) {
+                    const data = stockData[symbol];
+                    const companyName = getCompanyName(symbol);
+                    const isExposed = exposedCompanies.includes(symbol);
+
+                    const panamaIndex = data.timestamp.findIndex((ts) => ts >= panamaTimestamp);
+
+                    if (panamaIndex > 5 && panamaIndex < data.close.length - 5) {
+                        const beforePrice = data.close[panamaIndex - 1];
+                        const day1Price = data.close[panamaIndex + 1];
+                        const day3Price = data.close[panamaIndex + 3];
+                        const day5Price = data.close[panamaIndex + 5];
+                        const day10Price = data.close[panamaIndex + 10] || null;
+
+                        impactAnalysisData.push({
+                            Entreprise: companyName,
+                            Symbole: symbol,
+                            Type: isExposed ? 'Exposée' : 'Contrôle',
+                            'Prix avant scandale': beforePrice ? beforePrice.toFixed(2) : 'N/A',
+                            'Prix J+1': day1Price ? day1Price.toFixed(2) : 'N/A',
+                            'Prix J+3': day3Price ? day3Price.toFixed(2) : 'N/A',
+                            'Prix J+5': day5Price ? day5Price.toFixed(2) : 'N/A',
+                            'Prix J+10': day10Price ? day10Price.toFixed(2) : 'N/A',
+                            'Impact J+1 (%)':
+                                beforePrice && day1Price
+                                    ? (((day1Price - beforePrice) / beforePrice) * 100).toFixed(2)
+                                    : 'N/A',
+                            'Impact J+3 (%)':
+                                beforePrice && day3Price
+                                    ? (((day3Price - beforePrice) / beforePrice) * 100).toFixed(2)
+                                    : 'N/A',
+                            'Impact J+5 (%)':
+                                beforePrice && day5Price
+                                    ? (((day5Price - beforePrice) / beforePrice) * 100).toFixed(2)
+                                    : 'N/A',
+                            'Impact J+10 (%)':
+                                beforePrice && day10Price
+                                    ? (((day10Price - beforePrice) / beforePrice) * 100).toFixed(2)
+                                    : 'N/A'
+                        });
+                    }
+                }
+            });
+
+            // Créer le workbook
+            const wb = XLSX.utils.book_new();
+
+            // Ajouter les feuilles
+            const summaryWs = XLSX.utils.json_to_sheet(summaryData);
+            XLSX.utils.book_append_sheet(wb, summaryWs, 'Résumé analyse');
+
+            const detailedWs = XLSX.utils.json_to_sheet(detailedData);
+            XLSX.utils.book_append_sheet(wb, detailedWs, 'Données détaillées');
+
+            const impactWs = XLSX.utils.json_to_sheet(impactAnalysisData);
+            XLSX.utils.book_append_sheet(wb, impactWs, 'Impact Panama Papers');
+
+            // Générer le nom de fichier
+            const currentDate = new Date().toLocaleDateString('fr-FR').replace(/\//g, '-');
+            const fileName = `Analyse_Panama_Papers_${timeWindow}_${currentDate}.xlsx`;
+
+            // Télécharger le fichier
+            XLSX.writeFile(wb, fileName);
+        } catch (error) {
+            console.error("Erreur lors de l'export Excel:", error);
+            alert("Erreur lors de l'export Excel");
+        }
+    };
+
     const impactStats = calculateImpactStats();
 
     return (
@@ -763,6 +918,14 @@ export default function AnalysePanamaPagersPage() {
                             disabled={loading}
                             className='w-full rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50'>
                             {loading ? 'Chargement...' : 'Actualiser les données'}
+                        </button>
+
+                        <button
+                            onClick={handleExportExcel}
+                            disabled={loading || Object.keys(stockData).length === 0}
+                            className='flex w-full items-center justify-center gap-2 rounded-md bg-green-600 px-4 py-2 text-white hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50'>
+                            <FileSpreadsheet className='h-4 w-4' />
+                            Exporter en Excel
                         </button>
                     </div>
                 </div>

@@ -8,8 +8,8 @@ import { useSearchParams } from 'next/navigation';
 import { exportSingleChart } from '@/utils/pdfExport';
 
 import * as echarts from 'echarts';
+import { ChevronDown, ChevronUp, Download, FileSpreadsheet, FileText } from 'lucide-react';
 import * as XLSX from 'xlsx';
-import { ChevronDown, ChevronUp, Download, FileText, FileSpreadsheet } from 'lucide-react';
 
 interface YahooFinanceData {
     meta: {
@@ -104,36 +104,64 @@ const CoursDeBoursePageContent = () => {
             const excelData = tableData.map((row) => {
                 const precision = symbol === '^FCHI' ? 0 : 2;
                 return {
-                    'Date': row.date,
-                    [`${symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}`]: parseFloat(row.open.toFixed(precision)),
-                    [`${symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}`]: parseFloat(row.close.toFixed(precision)),
-                    [`${symbol === '^FCHI' ? 'Variation (points)' : 'Variation'}`]: parseFloat(row.variation.toFixed(precision)),
+                    Date: row.date,
+                    [`${symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}`]: parseFloat(
+                        row.open.toFixed(precision)
+                    ),
+                    [`${symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}`]: parseFloat(
+                        row.close.toFixed(precision)
+                    ),
+                    [`${symbol === '^FCHI' ? 'Variation (points)' : 'Variation'}`]: parseFloat(
+                        row.variation.toFixed(precision)
+                    ),
                     'Variation %': parseFloat(row.variationPercent.toFixed(2)),
-                    'Unité': stats?.currency || 'EUR'
+                    Unité: stats?.currency || 'EUR'
                 };
             });
 
             // Ajouter les statistiques en haut
-            const statsData = stats ? [
-                { 'Statistique': 'Entreprise', 'Valeur': stats.companyName, 'Unité': '', 'Date': '' },
-                { 'Statistique': 'Symbole', 'Valeur': symbol, 'Unité': '', 'Date': '' },
-                { 'Statistique': 'Devise/Unité', 'Valeur': stats.currency, 'Unité': '', 'Date': '' },
-                { 'Statistique': `${symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}`, 'Valeur': stats.openingValue.toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats.currency, 'Date': stats.firstDate },
-                { 'Statistique': `${symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}`, 'Valeur': stats.closingValue.toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats.currency, 'Date': stats.lastDate },
-                { 'Statistique': 'Variation totale', 'Valeur': `${(((stats.closingValue - stats.openingValue) / stats.openingValue) * 100).toFixed(2)}%`, 'Unité': '', 'Date': '' },
-                { 'Statistique': `${symbol === '^FCHI' ? 'Différence (points)' : 'Différence absolue'}`, 'Valeur': (stats.closingValue - stats.openingValue).toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats.currency, 'Date': '' },
-                {} // Ligne vide pour séparer
-            ] : [];
+            const statsData = stats
+                ? [
+                      { Statistique: 'Entreprise', Valeur: stats.companyName, Unité: '', Date: '' },
+                      { Statistique: 'Symbole', Valeur: symbol, Unité: '', Date: '' },
+                      { Statistique: 'Devise/Unité', Valeur: stats.currency, Unité: '', Date: '' },
+                      {
+                          Statistique: `${symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}`,
+                          Valeur: stats.openingValue.toFixed(symbol === '^FCHI' ? 0 : 2),
+                          Unité: stats.currency,
+                          Date: stats.firstDate
+                      },
+                      {
+                          Statistique: `${symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}`,
+                          Valeur: stats.closingValue.toFixed(symbol === '^FCHI' ? 0 : 2),
+                          Unité: stats.currency,
+                          Date: stats.lastDate
+                      },
+                      {
+                          Statistique: 'Variation totale',
+                          Valeur: `${(((stats.closingValue - stats.openingValue) / stats.openingValue) * 100).toFixed(2)}%`,
+                          Unité: '',
+                          Date: ''
+                      },
+                      {
+                          Statistique: `${symbol === '^FCHI' ? 'Différence (points)' : 'Différence absolue'}`,
+                          Valeur: (stats.closingValue - stats.openingValue).toFixed(symbol === '^FCHI' ? 0 : 2),
+                          Unité: stats.currency,
+                          Date: ''
+                      },
+                      {} // Ligne vide pour séparer
+                  ]
+                : [];
 
             // Créer le workbook
             const wb = XLSX.utils.book_new();
-            
+
             // Feuille 1: Statistiques
             if (statsData.length > 0) {
                 const statsWs = XLSX.utils.json_to_sheet(statsData);
                 XLSX.utils.book_append_sheet(wb, statsWs, 'Statistiques');
             }
-            
+
             // Feuille 2: Données détaillées
             const dataWs = XLSX.utils.json_to_sheet(excelData);
             XLSX.utils.book_append_sheet(wb, dataWs, 'Données détaillées');
