@@ -31,8 +31,8 @@ const SocietesPage = () => {
 
         if (scandales.length === 0) {
             return (
-                <div className="mt-2">
-                    <span className="inline-block rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800">
+                <div className='mt-2'>
+                    <span className='inline-block rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800'>
                         ✓ Aucun scandale identifié
                     </span>
                 </div>
@@ -40,14 +40,13 @@ const SocietesPage = () => {
         }
 
         return (
-            <div className="mt-2">
-                <p className="text-xs font-medium text-gray-700 mb-1">Impliqué dans :</p>
-                <div className="flex flex-wrap gap-1">
+            <div className='mt-2'>
+                <p className='mb-1 text-xs font-medium text-gray-700'>Impliqué dans :</p>
+                <div className='flex flex-wrap gap-1'>
                     {scandales.map((scandale, index) => (
                         <span
                             key={index}
-                            className={`inline-block rounded-full px-2 py-1 text-xs font-medium ${scandale.color}`}
-                        >
+                            className={`inline-block rounded-full px-2 py-1 text-xs font-medium ${scandale.color}`}>
                             ⚠️ {scandale.nom}
                         </span>
                     ))}
@@ -192,13 +191,11 @@ const SocietesPage = () => {
                     <div key={index} className='rounded-lg border p-4 shadow-md transition-shadow hover:shadow-lg'>
                         <h2 className='text-lg font-semibold'>{societe.nom}</h2>
                         <p className='text-gray-600'>Symbole: {societe.symbole}</p>
-                        {societe.secteur && (
-                            <p className='text-sm text-gray-500'>Secteur: {societe.secteur}</p>
-                        )}
-                        
+                        {societe.secteur && <p className='text-sm text-gray-500'>Secteur: {societe.secteur}</p>}
+
                         {/* Affichage des scandales */}
                         {renderScandalesInfo(societe)}
-                        
+
                         <div className='mt-3 flex flex-wrap gap-2'>
                             <button
                                 onClick={() => window.open(`/cours-de-bourse?symbol=${societe.symbole}`, '_blank')}

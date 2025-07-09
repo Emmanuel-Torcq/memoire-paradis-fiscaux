@@ -52,8 +52,8 @@ export default function ExportExcelPage() {
     // États
     const [societes, setSocietes] = useState<Societe[]>([]);
     const [selectedSocietes, setSelectedSocietes] = useState<string[]>([]);
-    const [dateDebut, setDateDebut] = useState<string>('2016-01-01');
-    const [dateFin, setDateFin] = useState<string>('2018-12-31');
+    const [dateDebut, setDateDebut] = useState<string>('2015-04-03');
+    const [dateFin, setDateFin] = useState<string>('2025-04-03');
     const [loading, setLoading] = useState(false);
     const [loadingSocietes, setLoadingSocietes] = useState(true);
 

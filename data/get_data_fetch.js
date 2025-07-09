@@ -8,7 +8,7 @@ const delayBetweenRequests = 2000; // Délai entre les requêtes (2 secondes)
 
 // Configuration des périodes (timestamps UNIX)
 const startDate = new Date('2015-04-03'); // Date de début
-const endDate = new Date('20256-04-03'); // Date de fin
+const endDate = new Date('2025-04-03'); // Date de fin
 const period1 = Math.floor(startDate.getTime() / 1000); // Timestamp UNIX début
 const period2 = Math.floor(endDate.getTime() / 1000); // Timestamp UNIX fin
 
