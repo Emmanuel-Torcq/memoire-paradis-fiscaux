@@ -2,247 +2,370 @@
   {
     "nom": "Indice CAC 40",
     "symbole": "^FCHI",
-    "panamaImpact": false,
-    "type": "indice"
+    "type": "indice",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "ACCOR",
     "symbole": "AC.PA",
-    "panamaImpact": false,
-    "secteur": "Services aux consommateurs"
+    "secteur": "Services aux consommateurs",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "AIR LIQUIDE",
     "symbole": "AI.PA",
-    "panamaImpact": false,
-    "secteur": "Matériaux de base"
+    "secteur": "Matériaux de base",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "AIRBUS",
     "symbole": "AIR.PA",
-    "panamaImpact": false,
-    "secteur": "Industrie"
+    "secteur": "Industrie",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "ARCELORMITTAL",
     "symbole": "MT.PA",
-    "panamaImpact": false,
-    "secteur": "Matériaux de base"
+    "secteur": "Matériaux de base",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "AXA",
     "symbole": "CS.PA",
-    "panamaImpact": false,
-    "secteur": "Services financiers"
+    "secteur": "Services financiers",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "BNP PARIBAS",
     "symbole": "BNP.PA",
-    "panamaImpact": true,
-    "secteur": "Services financiers"
+    "secteur": "Services financiers",
+    "panamaPapers": true,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "BOUYGUES",
     "symbole": "EN.PA",
-    "panamaImpact": false,
-    "secteur": "Industrie"
+    "secteur": "Industrie",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "BUREAU VERITAS",
     "symbole": "BVI.PA",
-    "panamaImpact": false,
-    "secteur": "Services aux consommateurs"
+    "secteur": "Services aux consommateurs",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "CAPGEMINI",
     "symbole": "CAP.PA",
-    "panamaImpact": false,
-    "secteur": "Technologie"
+    "secteur": "Technologie",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "CARREFOUR",
     "symbole": "CA.PA",
-    "panamaImpact": false,
-    "secteur": "Biens de consommation"
+    "secteur": "Biens de consommation",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "CREDIT AGRICOLE",
     "symbole": "ACA.PA",
-    "panamaImpact": true,
-    "secteur": "Services financiers"
+    "secteur": "Services financiers",
+    "panamaPapers": true,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "DANONE",
     "symbole": "BN.PA",
-    "panamaImpact": false,
-    "secteur": "Biens de consommation"
+    "secteur": "Biens de consommation",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "DASSAULT SYSTEMES",
     "symbole": "DSY.PA",
-    "panamaImpact": false,
-    "secteur": "Technologie"
+    "secteur": "Technologie",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "ENGIE",
     "symbole": "ENGI.PA",
-    "panamaImpact": false,
-    "secteur": "Services publics"
+    "secteur": "Services publics",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "ESSILORLUXOTTICA",
     "symbole": "EL.PA",
-    "panamaImpact": false,
-    "secteur": "Biens de consommation"
+    "secteur": "Biens de consommation",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "EUROFINS SCIENTIFIC",
     "symbole": "ERF.PA",
-    "panamaImpact": false,
-    "secteur": "Santé"
+    "secteur": "Santé",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "HERMES",
     "symbole": "RMS.PA",
-    "panamaImpact": false,
-    "secteur": "Biens de consommation"
+    "secteur": "Biens de consommation",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "KERING",
     "symbole": "KER.PA",
-    "panamaImpact": false,
-    "secteur": "Biens de consommation"
+    "secteur": "Biens de consommation",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "L'OREAL",
     "symbole": "OR.PA",
-    "panamaImpact": false,
-    "secteur": "Biens de consommation"
+    "secteur": "Biens de consommation",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "LEGRAND",
     "symbole": "LR.PA",
-    "panamaImpact": false,
-    "secteur": "Industrie"
+    "secteur": "Industrie",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "LVMH",
     "symbole": "MC.PA",
-    "panamaImpact": false,
-    "secteur": "Biens de consommation"
+    "secteur": "Biens de consommation",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "MICHELIN",
     "symbole": "ML.PA",
-    "panamaImpact": false,
-    "secteur": "Biens de consommation"
+    "secteur": "Biens de consommation",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "ORANGE",
     "symbole": "ORA.PA",
-    "panamaImpact": false,
-    "secteur": "Télécommunications"
+    "secteur": "Télécommunications",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "PERNOD RICARD",
     "symbole": "RI.PA",
-    "panamaImpact": false,
-    "secteur": "Biens de consommation"
+    "secteur": "Biens de consommation",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "PUBLICIS GROUPE",
     "symbole": "PUB.PA",
-    "panamaImpact": false,
-    "secteur": "Services aux consommateurs"
+    "secteur": "Services aux consommateurs",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "RENAULT",
     "symbole": "RNO.PA",
-    "panamaImpact": false,
-    "secteur": "Biens de consommation"
+    "secteur": "Biens de consommation",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "SAFRAN",
     "symbole": "SAF.PA",
-    "panamaImpact": false,
-    "secteur": "Industrie"
+    "secteur": "Industrie",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "SAINT GOBAIN",
     "symbole": "SGO.PA",
-    "panamaImpact": true,
-    "secteur": "Matériaux de base"
+    "secteur": "Matériaux de base",
+    "panamaPapers": true,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "SANOFI",
     "symbole": "SAN.PA",
-    "panamaImpact": false,
-    "secteur": "Santé"
+    "secteur": "Santé",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "SCHNEIDER ELECTRIC",
     "symbole": "SU.PA",
-    "panamaImpact": true,
-    "secteur": "Industrie"
+    "secteur": "Industrie",
+    "panamaPapers": true,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "SOCIETE GENERALE",
     "symbole": "GLE.PA",
-    "panamaImpact": true,
-    "secteur": "Services financiers"
+    "secteur": "Services financiers",
+    "panamaPapers": true,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "STELLANTIS",
     "symbole": "STLA.PA",
-    "panamaImpact": false,
-    "secteur": "Biens de consommation"
+    "secteur": "Biens de consommation",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "STMICROELECTRONICS",
     "symbole": "STM.PA",
-    "panamaImpact": false,
-    "secteur": "Technologie"
+    "secteur": "Technologie",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "TELEPERFORMANCE",
     "symbole": "TEP.PA",
-    "panamaImpact": false,
-    "secteur": "Services aux consommateurs"
+    "secteur": "Services aux consommateurs",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "THALES",
     "symbole": "HO.PA",
-    "panamaImpact": false,
-    "secteur": "Industrie"
+    "secteur": "Industrie",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "TOTALENERGIES",
     "symbole": "TTE.PA",
-    "panamaImpact": true,
-    "secteur": "Énergie"
+    "secteur": "Énergie",
+    "panamaPapers": true,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "UNIBAIL-RODAMCO-WESTFIELD",
     "symbole": "URW.PA",
-    "panamaImpact": false,
-    "secteur": "Immobilier"
+    "secteur": "Immobilier",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "VEOLIA",
     "symbole": "VIE.PA",
-    "panamaImpact": false,
-    "secteur": "Services publics"
+    "secteur": "Services publics",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "VINCI",
     "symbole": "DG.PA",
-    "panamaImpact": false,
-    "secteur": "Industrie"
+    "secteur": "Industrie",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   },
   {
     "nom": "VIVENDI",
     "symbole": "VIV.PA",
-    "panamaImpact": false,
-    "secteur": "Services aux consommateurs"
+    "secteur": "Services aux consommateurs",
+    "panamaPapers": false,
+    "bahamasLeaks": false,
+    "paradisePapers": false,
+    "pandoraPapers": false
   }
 ]

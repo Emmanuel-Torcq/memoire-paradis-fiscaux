@@ -34,3 +34,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+
+data/offshoreleaks
+data/offshoreleaks/icij-offshoreleaks-5.13.0.dump

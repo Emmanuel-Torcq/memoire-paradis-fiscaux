@@ -12,6 +12,12 @@ interface ChartData {
         lastDate: string;
         currency: string;
     };
+    scandaleInfo?: {
+        panamaPapers: boolean;
+        bahamasLeaks: boolean;
+        paradisePapers: boolean;
+        pandoraPapers: boolean;
+    };
 }
 
 interface ExportOptions {
@@ -71,7 +77,7 @@ export class PDFExporter {
 
     // Ajouter un graphique
     async addChart(chartData: ChartData) {
-        const { symbol, companyName, chartElement, statsData } = chartData;
+        const { symbol, companyName, chartElement, statsData, scandaleInfo } = chartData;
 
         // Vérifier s'il faut une nouvelle page
         this.checkPageBreak(100);
@@ -106,6 +112,11 @@ export class PDFExporter {
             // Ajouter les statistiques si disponibles
             if (statsData) {
                 this.addStatistics(statsData);
+            }
+
+            // Ajouter les informations sur les scandales si disponibles
+            if (scandaleInfo) {
+                this.addScandaleInfo(scandaleInfo);
             }
 
             this.currentY += 15;
@@ -158,6 +169,39 @@ export class PDFExporter {
 
         this.pdf.text(`Différence absolue :`, rightCol, this.currentY);
         this.pdf.text(`${difference.toFixed(2)} ${stats.currency}`, rightCol + 50, this.currentY);
+
+        this.currentY += 10;
+    }
+
+    // Ajouter les informations sur les scandales
+    private addScandaleInfo(scandaleInfo: ChartData['scandaleInfo']) {
+        if (!scandaleInfo) return;
+
+        this.checkPageBreak(30);
+
+        this.pdf.setFontSize(12);
+        this.pdf.setFont('helvetica', 'bold');
+        this.pdf.text('Implication dans les scandales fiscaux :', this.margin, this.currentY);
+        this.currentY += 8;
+
+        this.pdf.setFont('helvetica', 'normal');
+        this.pdf.setFontSize(10);
+
+        const scandales = [];
+        if (scandaleInfo.panamaPapers) scandales.push('Panama Papers');
+        if (scandaleInfo.bahamasLeaks) scandales.push('Bahamas Leaks');
+        if (scandaleInfo.paradisePapers) scandales.push('Paradise Papers');
+        if (scandaleInfo.pandoraPapers) scandales.push('Pandora Papers');
+
+        if (scandales.length === 0) {
+            this.pdf.setTextColor(0, 150, 0);
+            this.pdf.text('✓ Aucun scandale identifié', this.margin, this.currentY);
+            this.pdf.setTextColor(0, 0, 0);
+        } else {
+            this.pdf.setTextColor(200, 0, 0);
+            this.pdf.text(`⚠ Impliqué dans : ${scandales.join(', ')}`, this.margin, this.currentY);
+            this.pdf.setTextColor(0, 0, 0);
+        }
 
         this.currentY += 10;
     }

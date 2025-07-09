@@ -11,6 +11,12 @@ import { CheckCircle, Download, FileText } from 'lucide-react';
 interface Societe {
     nom: string;
     symbole: string;
+    secteur?: string;
+    type?: string;
+    panamaPapers: boolean;
+    bahamasLeaks: boolean;
+    paradisePapers: boolean;
+    pandoraPapers: boolean;
 }
 
 interface ChartData {
@@ -23,6 +29,12 @@ interface ChartData {
         firstDate: string;
         lastDate: string;
         currency: string;
+    };
+    scandaleInfo?: {
+        panamaPapers: boolean;
+        bahamasLeaks: boolean;
+        paradisePapers: boolean;
+        pandoraPapers: boolean;
     };
 }
 
@@ -54,6 +66,29 @@ export default function ReportExportPage() {
     const [isExporting, setIsExporting] = useState(false);
     const [exportProgress, setExportProgress] = useState(0);
     const [debugMessages, setDebugMessages] = useState<string[]>([]);
+
+    // Fonction pour afficher les scandales de façon compacte
+    const renderScandalesCompact = (societe: Societe) => {
+        const scandales = [];
+        if (societe.panamaPapers) scandales.push('Panama');
+        if (societe.bahamasLeaks) scandales.push('Bahamas');
+        if (societe.paradisePapers) scandales.push('Paradise');
+        if (societe.pandoraPapers) scandales.push('Pandora');
+
+        if (scandales.length === 0) {
+            return (
+                <span className="text-xs text-green-600">
+                    ✓ Aucun scandale
+                </span>
+            );
+        }
+
+        return (
+            <div className="text-xs text-red-600">
+                ⚠️ {scandales.join(', ')}
+            </div>
+        );
+    };
 
     useEffect(() => {
         const fetchSocietes = async () => {
@@ -410,7 +445,13 @@ export default function ReportExportPage() {
                             symbol: symbole,
                             companyName: societe.nom,
                             chartElement: chartData.element,
-                            statsData: chartData.stats
+                            statsData: chartData.stats,
+                            scandaleInfo: {
+                                panamaPapers: societe.panamaPapers,
+                                bahamasLeaks: societe.bahamasLeaks,
+                                paradisePapers: societe.paradisePapers,
+                                pandoraPapers: societe.pandoraPapers
+                            }
                         });
                         tempElements.push(chartData.element);
                         addDebugMessage(`✅ Graphique créé pour ${societe.nom}`);
@@ -549,9 +590,16 @@ export default function ReportExportPage() {
                         }`}
                         onClick={() => handleSocieteToggle(societe.symbole)}>
                         <div className='flex items-center justify-between'>
-                            <div>
+                            <div className="flex-1">
                                 <h3 className='font-semibold'>{societe.nom}</h3>
                                 <p className='text-sm text-gray-600'>{societe.symbole}</p>
+                                {societe.secteur && (
+                                    <p className='text-xs text-gray-500'>{societe.secteur}</p>
+                                )}
+                                {/* Affichage des scandales */}
+                                <div className="mt-1">
+                                    {renderScandalesCompact(societe)}
+                                </div>
                             </div>
                             {selectedSocietes.includes(societe.symbole) && (
                                 <CheckCircle className='h-5 w-5 text-blue-500' />

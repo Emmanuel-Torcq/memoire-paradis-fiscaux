@@ -12,7 +12,10 @@ import * as XLSX from 'xlsx';
 interface Societe {
     nom: string;
     symbole: string;
-    panamaImpact: boolean;
+    panamaPapers: boolean;
+    bahamasLeaks?: boolean;
+    paradisePapers?: boolean;
+    pandoraPapers?: boolean;
     secteur?: string;
     type?: string;
 }
@@ -32,11 +35,11 @@ const loadSocietesData = async (): Promise<Societe[]> => {
 // Fonction pour extraire les entreprises par catégorie
 const getSocietesParCategorie = (societes: Societe[]) => {
     const exposedCompanies = societes
-        .filter((s) => s.panamaImpact && s.type !== 'indice')
+        .filter((s) => s.panamaPapers && s.type !== 'indice')
         .map((s) => ({ symbol: s.symbole, name: s.nom, secteur: s.secteur }));
 
     const nonExposedCompanies = societes
-        .filter((s) => !s.panamaImpact && s.type !== 'indice')
+        .filter((s) => !s.panamaPapers && s.type !== 'indice')
         .map((s) => ({ symbol: s.symbole, name: s.nom, secteur: s.secteur }));
 
     return { exposedCompanies, nonExposedCompanies };

@@ -7,6 +7,12 @@ import { RefreshCw } from 'lucide-react';
 interface Societe {
     nom: string;
     symbole: string;
+    secteur?: string;
+    type?: string;
+    panamaPapers: boolean;
+    bahamasLeaks: boolean;
+    paradisePapers: boolean;
+    pandoraPapers: boolean;
 }
 
 const SocietesPage = () => {
@@ -14,6 +20,41 @@ const SocietesPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [cac40Index, setCac40Index] = useState<Societe | null>(null);
+
+    // Fonction pour afficher les scandales
+    const renderScandalesInfo = (societe: Societe) => {
+        const scandales = [];
+        if (societe.panamaPapers) scandales.push({ nom: 'Panama Papers', color: 'bg-red-100 text-red-800' });
+        if (societe.bahamasLeaks) scandales.push({ nom: 'Bahamas Leaks', color: 'bg-orange-100 text-orange-800' });
+        if (societe.paradisePapers) scandales.push({ nom: 'Paradise Papers', color: 'bg-purple-100 text-purple-800' });
+        if (societe.pandoraPapers) scandales.push({ nom: 'Pandora Papers', color: 'bg-pink-100 text-pink-800' });
+
+        if (scandales.length === 0) {
+            return (
+                <div className="mt-2">
+                    <span className="inline-block rounded-full bg-green-100 px-2 py-1 text-xs font-medium text-green-800">
+                        ✓ Aucun scandale identifié
+                    </span>
+                </div>
+            );
+        }
+
+        return (
+            <div className="mt-2">
+                <p className="text-xs font-medium text-gray-700 mb-1">Impliqué dans :</p>
+                <div className="flex flex-wrap gap-1">
+                    {scandales.map((scandale, index) => (
+                        <span
+                            key={index}
+                            className={`inline-block rounded-full px-2 py-1 text-xs font-medium ${scandale.color}`}
+                        >
+                            ⚠️ {scandale.nom}
+                        </span>
+                    ))}
+                </div>
+            </div>
+        );
+    };
 
     // Méthode 1: Charger depuis le dossier public
     useEffect(() => {
@@ -151,6 +192,13 @@ const SocietesPage = () => {
                     <div key={index} className='rounded-lg border p-4 shadow-md transition-shadow hover:shadow-lg'>
                         <h2 className='text-lg font-semibold'>{societe.nom}</h2>
                         <p className='text-gray-600'>Symbole: {societe.symbole}</p>
+                        {societe.secteur && (
+                            <p className='text-sm text-gray-500'>Secteur: {societe.secteur}</p>
+                        )}
+                        
+                        {/* Affichage des scandales */}
+                        {renderScandalesInfo(societe)}
+                        
                         <div className='mt-3 flex flex-wrap gap-2'>
                             <button
                                 onClick={() => window.open(`/cours-de-bourse?symbol=${societe.symbole}`, '_blank')}
