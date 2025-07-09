@@ -5,7 +5,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { exportSingleChart } from '@/utils/pdfExport';
 
 import * as echarts from 'echarts';
-import { ChevronDown, ChevronUp, Download, FileText } from 'lucide-react';
+import * as XLSX from 'xlsx';
+import { ChevronDown, ChevronUp, Download, FileText, FileSpreadsheet } from 'lucide-react';
 
 interface YahooFinanceData {
     meta: {
@@ -101,6 +102,89 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
             alert("Erreur lors de l'export PDF");
         } finally {
             setIsExporting(false);
+        }
+    };
+
+    // Fonction pour exporter en Excel
+    const handleExportExcel = () => {
+        if (tableData.length === 0) {
+            alert('Aucune donnée à exporter');
+            return;
+        }
+
+        try {
+            // Préparer les données OHLC pour Excel
+            const excelData = tableData.map((row) => {
+                const precision = symbol === '^FCHI' ? 0 : 2;
+                return {
+                    'Date': row.date,
+                    [`${symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}`]: parseFloat(row.open.toFixed(precision)),
+                    [`${symbol === '^FCHI' ? 'Plus haut (indice)' : 'Plus haut'}`]: parseFloat(row.high.toFixed(precision)),
+                    [`${symbol === '^FCHI' ? 'Plus bas (indice)' : 'Plus bas'}`]: parseFloat(row.low.toFixed(precision)),
+                    [`${symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}`]: parseFloat(row.close.toFixed(precision)),
+                    [`${symbol === '^FCHI' ? 'Variation (points)' : 'Variation'}`]: parseFloat(row.variation.toFixed(precision)),
+                    'Variation %': parseFloat(row.variationPercent.toFixed(2)),
+                    [`${symbol === '^FCHI' ? 'Amplitude (points)' : 'Amplitude'}`]: parseFloat(row.amplitude.toFixed(precision)),
+                    'Type de bougie': row.candleType === 'bullish' ? 'Haussier' : 'Baissier',
+                    'Unité': stats?.currency || 'EUR'
+                };
+            });
+
+            // Ajouter les statistiques OHLC
+            const statsData = stats ? [
+                { 'Statistique': 'Entreprise', 'Valeur': stats.companyName, 'Unité': '', 'Date': '' },
+                { 'Statistique': 'Symbole', 'Valeur': symbol, 'Unité': '', 'Date': '' },
+                { 'Statistique': 'Type de graphique', 'Valeur': chartType === 'candlestick' ? 'Chandelier (OHLC)' : 'Linéaire', 'Unité': '', 'Date': '' },
+                { 'Statistique': 'Devise/Unité', 'Valeur': stats.currency, 'Unité': '', 'Date': '' },
+                { 'Statistique': `${symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}`, 'Valeur': stats.openingValue.toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats.currency, 'Date': stats.firstDate },
+                { 'Statistique': `${symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}`, 'Valeur': stats.closingValue.toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats.currency, 'Date': stats.lastDate },
+                { 'Statistique': 'Plus haut', 'Valeur': stats.highestValue.toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats.currency, 'Date': '' },
+                { 'Statistique': 'Plus bas', 'Valeur': stats.lowestValue.toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats.currency, 'Date': '' },
+                { 'Statistique': 'Variation totale', 'Valeur': `${(((stats.closingValue - stats.openingValue) / stats.openingValue) * 100).toFixed(2)}%`, 'Unité': '', 'Date': '' },
+                { 'Statistique': `${symbol === '^FCHI' ? 'Amplitude (points)' : 'Amplitude'}`, 'Valeur': (stats.highestValue - stats.lowestValue).toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats.currency, 'Date': '' },
+                {} // Ligne vide pour séparer
+            ] : [];
+
+            // Statistiques des bougies
+            const candleStats = [
+                { 'Statistique': 'Nombre total de bougies', 'Valeur': tableData.length, 'Unité': '', 'Date': '' },
+                { 'Statistique': 'Bougies haussières', 'Valeur': tableData.filter(row => row.candleType === 'bullish').length, 'Unité': '', 'Date': '' },
+                { 'Statistique': 'Bougies baissières', 'Valeur': tableData.filter(row => row.candleType === 'bearish').length, 'Unité': '', 'Date': '' },
+                { 'Statistique': 'Plus forte hausse', 'Valeur': `${Math.max(...tableData.map(row => row.variationPercent)).toFixed(2)}%`, 'Unité': '', 'Date': '' },
+                { 'Statistique': 'Plus forte baisse', 'Valeur': `${Math.min(...tableData.map(row => row.variationPercent)).toFixed(2)}%`, 'Unité': '', 'Date': '' },
+                { 'Statistique': 'Plus grande amplitude', 'Valeur': Math.max(...tableData.map(row => row.amplitude)).toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats?.currency, 'Date': '' },
+                { 'Statistique': 'Amplitude moyenne', 'Valeur': (tableData.reduce((sum, row) => sum + row.amplitude, 0) / tableData.length).toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats?.currency, 'Date': '' },
+                {} // Ligne vide pour séparer
+            ];
+
+            // Créer le workbook
+            const wb = XLSX.utils.book_new();
+            
+            // Feuille 1: Statistiques générales
+            if (statsData.length > 0) {
+                const statsWs = XLSX.utils.json_to_sheet(statsData);
+                XLSX.utils.book_append_sheet(wb, statsWs, 'Statistiques');
+            }
+
+            // Feuille 2: Statistiques des bougies
+            const candleStatsWs = XLSX.utils.json_to_sheet(candleStats);
+            XLSX.utils.book_append_sheet(wb, candleStatsWs, 'Stats Bougies');
+            
+            // Feuille 3: Données OHLC détaillées
+            const dataWs = XLSX.utils.json_to_sheet(excelData);
+            XLSX.utils.book_append_sheet(wb, dataWs, 'Données OHLC');
+
+            // Générer le nom de fichier
+            const companyName = stats?.companyName || symbol;
+            const chartTypeName = chartType === 'candlestick' ? 'Chandelier' : 'Lineaire';
+            const currentDate = new Date().toLocaleDateString('fr-FR').replace(/\//g, '-');
+            const fileName = `${companyName}_${symbol}_${chartTypeName}_OHLC_${currentDate}.xlsx`;
+
+            // Télécharger le fichier
+            XLSX.writeFile(wb, fileName);
+        } catch (error) {
+            console.error("Erreur lors de l'export Excel:", error);
+            alert("Erreur lors de l'export Excel");
         }
     };
 
@@ -635,6 +719,14 @@ const CandlestickChart: React.FC<CandlestickChartProps> = ({ symbol, chartType }
                             Exporter en PDF
                         </>
                     )}
+                </button>
+
+                <button
+                    onClick={handleExportExcel}
+                    disabled={loading || !!error}
+                    className='flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 font-medium text-white shadow-md transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50'>
+                    <FileSpreadsheet className='h-4 w-4' />
+                    Exporter en Excel
                 </button>
 
                 <button

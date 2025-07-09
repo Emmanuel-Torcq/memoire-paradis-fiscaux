@@ -8,7 +8,8 @@ import { useSearchParams } from 'next/navigation';
 import { exportSingleChart } from '@/utils/pdfExport';
 
 import * as echarts from 'echarts';
-import { ChevronDown, ChevronUp, Download, FileText } from 'lucide-react';
+import * as XLSX from 'xlsx';
+import { ChevronDown, ChevronUp, Download, FileText, FileSpreadsheet } from 'lucide-react';
 
 interface YahooFinanceData {
     meta: {
@@ -88,6 +89,65 @@ const CoursDeBoursePageContent = () => {
             alert("Erreur lors de l'export PDF");
         } finally {
             setIsExporting(false);
+        }
+    };
+
+    // Fonction pour exporter en Excel
+    const handleExportExcel = () => {
+        if (tableData.length === 0) {
+            alert('Aucune donnée à exporter');
+            return;
+        }
+
+        try {
+            // Préparer les données pour Excel
+            const excelData = tableData.map((row) => {
+                const precision = symbol === '^FCHI' ? 0 : 2;
+                return {
+                    'Date': row.date,
+                    [`${symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}`]: parseFloat(row.open.toFixed(precision)),
+                    [`${symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}`]: parseFloat(row.close.toFixed(precision)),
+                    [`${symbol === '^FCHI' ? 'Variation (points)' : 'Variation'}`]: parseFloat(row.variation.toFixed(precision)),
+                    'Variation %': parseFloat(row.variationPercent.toFixed(2)),
+                    'Unité': stats?.currency || 'EUR'
+                };
+            });
+
+            // Ajouter les statistiques en haut
+            const statsData = stats ? [
+                { 'Statistique': 'Entreprise', 'Valeur': stats.companyName, 'Unité': '', 'Date': '' },
+                { 'Statistique': 'Symbole', 'Valeur': symbol, 'Unité': '', 'Date': '' },
+                { 'Statistique': 'Devise/Unité', 'Valeur': stats.currency, 'Unité': '', 'Date': '' },
+                { 'Statistique': `${symbol === '^FCHI' ? 'Ouverture (indice)' : 'Ouverture'}`, 'Valeur': stats.openingValue.toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats.currency, 'Date': stats.firstDate },
+                { 'Statistique': `${symbol === '^FCHI' ? 'Clôture (indice)' : 'Clôture'}`, 'Valeur': stats.closingValue.toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats.currency, 'Date': stats.lastDate },
+                { 'Statistique': 'Variation totale', 'Valeur': `${(((stats.closingValue - stats.openingValue) / stats.openingValue) * 100).toFixed(2)}%`, 'Unité': '', 'Date': '' },
+                { 'Statistique': `${symbol === '^FCHI' ? 'Différence (points)' : 'Différence absolue'}`, 'Valeur': (stats.closingValue - stats.openingValue).toFixed(symbol === '^FCHI' ? 0 : 2), 'Unité': stats.currency, 'Date': '' },
+                {} // Ligne vide pour séparer
+            ] : [];
+
+            // Créer le workbook
+            const wb = XLSX.utils.book_new();
+            
+            // Feuille 1: Statistiques
+            if (statsData.length > 0) {
+                const statsWs = XLSX.utils.json_to_sheet(statsData);
+                XLSX.utils.book_append_sheet(wb, statsWs, 'Statistiques');
+            }
+            
+            // Feuille 2: Données détaillées
+            const dataWs = XLSX.utils.json_to_sheet(excelData);
+            XLSX.utils.book_append_sheet(wb, dataWs, 'Données détaillées');
+
+            // Générer le nom de fichier
+            const companyName = stats?.companyName || symbol;
+            const currentDate = new Date().toLocaleDateString('fr-FR').replace(/\//g, '-');
+            const fileName = `${companyName}_${symbol}_${currentDate}.xlsx`;
+
+            // Télécharger le fichier
+            XLSX.writeFile(wb, fileName);
+        } catch (error) {
+            console.error("Erreur lors de l'export Excel:", error);
+            alert("Erreur lors de l'export Excel");
         }
     };
 
@@ -455,6 +515,14 @@ const CoursDeBoursePageContent = () => {
                                 Exporter en PDF
                             </>
                         )}
+                    </button>
+
+                    <button
+                        onClick={handleExportExcel}
+                        disabled={loading || !!error || tableData.length === 0}
+                        className='flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 font-medium text-white shadow-md transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50'>
+                        <FileSpreadsheet className='h-4 w-4' />
+                        Exporter en Excel
                     </button>
 
                     <button
