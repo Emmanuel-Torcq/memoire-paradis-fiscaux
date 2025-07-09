@@ -32,6 +32,11 @@ const NavigationBar = () => {
                         className='font-medium transition-colors hover:text-red-600 dark:text-gray-200 dark:hover:text-red-400'>
                         📊 Export PDF
                     </Link>
+                    <Link
+                        href='/a-propos'
+                        className='font-medium transition-colors hover:text-orange-600 dark:text-gray-200 dark:hover:text-orange-400'>
+                        ℹ️ À Propos
+                    </Link>
                 </div>
             </div>
         </nav>
