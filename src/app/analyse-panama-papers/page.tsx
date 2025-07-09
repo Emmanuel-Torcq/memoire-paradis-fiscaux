@@ -3,6 +3,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 
 import * as echarts from 'echarts';
+import * as XLSX from 'xlsx';
+import { FileSpreadsheet } from 'lucide-react';
 
 // Entreprises exposées aux Panama Papers (basé sur les vrais données du scandale)
 const EXPOSED_COMPANIES = [
