@@ -4,6 +4,8 @@ import React, { Suspense, useEffect, useState } from 'react';
 
 import { useSearchParams } from 'next/navigation';
 
+import { usePageMetadata } from '@/hooks/usePageMetadata';
+
 import CandlestickChart from './CandlestickChart';
 
 interface Societe {
@@ -15,6 +17,32 @@ interface Societe {
 function StockSelectorContent() {
     const searchParams = useSearchParams();
     const symbolFromUrl = searchParams.get('symbol') || 'BNP.PA';
+
+    // Métadonnées dynamiques pour le graphique chandelier
+    usePageMetadata(
+        `Graphique Chandelier ${symbolFromUrl} | Analyse Technique OHLC`,
+        `Analysez ${symbolFromUrl} avec des graphiques chandelier professionnels (OHLC). Données en temps réel, indicateurs techniques, patterns de bougies et export Excel pour une analyse technique approfondie.`,
+        [
+            'chandelier OHLC',
+            'graphique chandelier',
+            symbolFromUrl,
+            'analyse technique',
+            'bougies japonaises',
+            'trading',
+            'indicateurs techniques',
+            'patterns bougies',
+            'open high low close',
+            'analyse boursière',
+            'graphiques boursiers',
+            'day trading',
+            'swing trading',
+            'analyse chartiste',
+            'support résistance',
+            'tendances boursières',
+            'volatilité',
+            'volume trading'
+        ]
+    );
 
     const [selectedSymbol, setSelectedSymbol] = useState(symbolFromUrl);
     const [chartType, setChartType] = useState<'line' | 'candlestick'>('candlestick');

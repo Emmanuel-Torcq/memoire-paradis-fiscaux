@@ -5,6 +5,7 @@ import { useRef } from 'react';
 
 import { useSearchParams } from 'next/navigation';
 
+import { usePageMetadata } from '@/hooks/usePageMetadata';
 import { exportSingleChart } from '@/utils/pdfExport';
 
 import * as echarts from 'echarts';
@@ -31,6 +32,32 @@ interface YahooFinanceData {
 const CoursDeBoursePageContent = () => {
     const searchParams = useSearchParams();
     const symbol = searchParams.get('symbol') || 'BNP.PA'; // Utilise le paramètre URL ou BNP.PA par défaut
+
+    // Métadonnées dynamiques basées sur le symbole
+    usePageMetadata(
+        `Cours de Bourse ${symbol} | Analyse Financière en Temps Réel`,
+        `Consultez l'évolution du cours de bourse de ${symbol} avec nos graphiques interactifs. Données historiques, statistiques détaillées, export PDF/Excel et analyses techniques disponibles pour votre investissement.`,
+        [
+            'cours de bourse',
+            symbol,
+            'CAC 40',
+            'bourse en temps réel',
+            'analyse financière',
+            'graphiques boursiers',
+            'données financières',
+            'indices boursiers',
+            'export PDF',
+            'export Excel',
+            'analyse technique',
+            'investissement',
+            'finance',
+            'marchés financiers',
+            'cotations',
+            'prix actions',
+            'performance boursière',
+            'suivi portefeuille'
+        ]
+    );
 
     const chartRef = useRef<HTMLDivElement>(null);
     const [data, setData] = useState<YahooFinanceData | null>(null);

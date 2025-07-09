@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 
+import { usePageMetadata } from '@/hooks/usePageMetadata';
 import { exportMultipleCharts } from '@/utils/pdfExport';
 
 import * as echarts from 'echarts';
@@ -26,6 +27,27 @@ interface ChartData {
 }
 
 export default function ReportExportPage() {
+    // Métadonnées pour la page d'export rapport
+    usePageMetadata(
+        'Export Rapport PDF | Compilation Analyses Financières',
+        'Générez des rapports PDF professionnels avec analyses financières multi-entreprises. Compilez graphiques, statistiques et données boursières dans un document unique pour présentation ou archivage.',
+        [
+            'export PDF',
+            'rapport financier',
+            'analyse multi-entreprises',
+            'rapport boursier',
+            'documentation financière',
+            'présentation investisseurs',
+            'rapport d\'analyse',
+            'export données',
+            'compilation graphiques',
+            'rapport CAC 40',
+            'analyse comparative',
+            'document professionnel',
+            'reporting financier'
+        ]
+    );
+
     const [societes, setSocietes] = useState<Societe[]>([]);
     const [selectedSocietes, setSelectedSocietes] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);

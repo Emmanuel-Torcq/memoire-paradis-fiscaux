@@ -21,12 +21,59 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-    title: 'Mémoire Paradis Fiscaux',
-    description: "Mémoire de fin d'études sur les paradis fiscaux",
+    metadataBase: new URL('https://memoire-paradis-fiscaux.vercel.app'),
+    title: 'Mémoire Paradis Fiscaux | Analyse Impact Panama Papers',
+    description: "Mémoire de fin d'études HEI analysant l'impact des paradis fiscaux et du scandale Panama Papers sur les marchés financiers français. Données historiques, analyses comparatives et outils d'export inclus.",
+    keywords: [
+        'paradis fiscaux',
+        'Panama Papers',
+        'évasion fiscale',
+        'analyse financière',
+        'mémoire finance',
+        'HEI',
+        'cours de bourse',
+        'CAC 40',
+        'impact économique',
+        'scandales financiers',
+        'optimisation fiscale',
+        'marchés financiers',
+        'entreprises françaises',
+        'analyse quantitative',
+        'données historiques'
+    ],
+    authors: [{ name: 'Emmanuel Torcq - HEI 5ème année' }],
     openGraph: {
+        title: 'Mémoire Paradis Fiscaux - Analyse Impact Panama Papers',
+        description: "Étude approfondie de l'impact des paradis fiscaux sur les marchés financiers français",
+        type: 'website',
+        locale: 'fr_FR',
+        siteName: 'Mémoire Paradis Fiscaux',
+        images: [
+            {
+                url: '/images/money.png',
+                width: 1200,
+                height: 630,
+                alt: 'Analyse financière - Mémoire Paradis Fiscaux',
+            }
+        ]
+    },
+    twitter: {
+        card: 'summary_large_image',
         title: 'Mémoire Paradis Fiscaux',
-        description: "Mémoire de fin d'études sur les paradis fiscaux"
-    }
+        description: "Analyse de l'impact des Panama Papers sur les entreprises françaises",
+        images: ['/images/money.png']
+    },
+    robots: {
+        index: true,
+        follow: true,
+        googleBot: {
+            index: true,
+            follow: true,
+            'max-image-preview': 'large',
+            'max-snippet': -1,
+        },
+    },
+    category: 'Education'
 };
 
 const Layout = ({ children }: Readonly<{ children: ReactNode }>) => {

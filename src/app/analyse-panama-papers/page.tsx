@@ -2,6 +2,8 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 
+import { usePageMetadata } from '@/hooks/usePageMetadata';
+
 import * as echarts from 'echarts';
 import { FileSpreadsheet } from 'lucide-react';
 import * as XLSX from 'xlsx';
@@ -36,6 +38,33 @@ interface StockData {
 }
 
 export default function AnalysePanamaPagersPage() {
+    // Métadonnées de la page
+    usePageMetadata(
+        'Analyse Panama Papers - Impact Boursier | Mémoire Paradis Fiscaux',
+        'Analyse comparative détaillée de l\'impact du scandale des Panama Papers (avril 2016) sur les cours de bourse des entreprises françaises exposées vs non exposées. Étude quantitative avec données historiques, graphiques interactifs et export Excel.',
+        [
+            'Panama Papers',
+            'scandales financiers',
+            'paradis fiscaux',
+            'analyse boursière',
+            'impact économique',
+            'cours de bourse',
+            'entreprises françaises',
+            'CAC 40',
+            'BNP Paribas',
+            'Société Générale',
+            'Crédit Agricole',
+            'évasion fiscale',
+            'finance',
+            'économie',
+            'marchés financiers',
+            'analyse quantitative',
+            'données historiques',
+            'mémoire finance',
+            'étude empirique'
+        ]
+    );
+
     const [exposedCompanies, setExposedCompanies] = useState<string[]>(['BNP.PA', 'SU.PA']);
     const [nonExposedCompanies, setNonExposedCompanies] = useState<string[]>(['LR.PA', 'HO.PA']);
     const [benchmark, setBenchmark] = useState<string>('^FCHI');
@@ -825,6 +854,13 @@ export default function AnalysePanamaPagersPage() {
     };
 
     const impactStats = calculateImpactStats();
+
+    // Gestion des métadonnées de la page
+    usePageMetadata(
+        "Analyse de l'Impact des Panama Papers",
+        "Analyse comparative de l'impact du scandale des Panama Papers (3 avril 2016) sur les cours de bourse des entreprises exposées vs non exposées",
+        ['Panama Papers', 'Analyse', 'Impact', 'Scandale', 'Entreprises exposées', 'Entreprises non exposées']
+    );
 
     return (
         <div className='container mx-auto space-y-6 p-6'>
